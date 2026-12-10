@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant C as Controller
+    participant M as GameModel
+    participant Q as GamePathScheduler
+    participant S as Pathfinder.Search
+    C->>M: tick + player input
+    M->>Q: requestLatest(agentId, desiredGoal)
+    Note over Q: Coalesce theo agentId, không thêm bản sao
+    Q->>M: chờ NPC tới ranh giới ô
+    Q->>S: init(source, goalSnapshot, revision)
+    loop Mỗi callback còn budget
+        Q->>S: step(maxPops, deadline)
+    end
+    M->>Q: player đổi vị trí
+    Note over Q,S: Goal-only: giữ active, cập nhật latest pending
+    S-->>Q: result + identity
+    Q->>M: xác thực run/request/revision/source/algorithm
+    alt identity hợp lệ
+        M->>M: áp dụng route tới goalSnapshot
+    else identity cũ
+        M->>M: bỏ result, ghi staleDiscarded
+    end
+    M->>Q: map edit / restart / respawn
+    Q->>S: hủy search cũ
+    Q->>Q: enqueue query mới khi cần

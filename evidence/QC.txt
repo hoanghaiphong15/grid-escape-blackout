@@ -1,0 +1,34 @@
+A09 delivery verification - 2026-12-09
+
+Build: javac --release 17, JDK 21.0.8, successful; executable JAR created.
+Core suite: PASS; 300 random small grids vs independent Bellman-Ford,
+100 consecutive updates, controlled examples, stale search rejection,
+resumption and 100-query batch, input validation, ASCII I/O.
+Included final full-run log: tests.txt, 4766 assertions (count varies with timing).
+Swing integration: PASS on final source/JAR. See gui-tests.txt.
+Native desktop interaction: NOT VERIFIED; window was unavailable to control tool.
+GUI screenshot: real component offscreen rendering, evidence/gui.png.
+
+Static benchmark: 4 grid sizes x 2 workloads x 40 paired queries = 320
+cost comparisons; all agree. Every successful route checked for validity.
+Dynamic benchmark: 100 wall toggles; all A*/Dijkstra costs agree.
+Batch: 20/50/100 agents x 1/4/16 ms, 100x100 map;
+same query list across budgets within each agent count; all batches complete.
+Memory is a JVM heap-pool peak proxy, not exact algorithm RAM or process RSS.
+Budgets are soft; overruns are explicitly recorded, including tiny excesses.
+
+PDF: 24 total pages; 20 main-content pages plus cover, contents, references,
+appendix. Page headings and footer sequence checked programmatically.
+All 24 pages rendered with Poppler and visually inspected in contact sheets;
+tables, charts, captions, paragraphs and page breaks have no visible clipping.
+
+Blackboard: original assignment and attached catalog read; A09 pages 17-18.
+Assignment page did not display Due Date. Course Announcements displayed
+"No Announcements found" at the supplementary check. Deadline unconfirmed.
+No upload, submission, message or enrollment/registration action performed.
+User confirmed individual work and one week remaining on 2026-12-09.
+A09 selected. Student ID, exact submission cutoff and instructor topic
+registration remain unconfirmed.
+
+AI assistance used in code and documentation; presenter must understand and
+review the project and follow the course's disclosure requirements.

@@ -1,0 +1,29 @@
+name: Java build and verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build playable JAR
+        run: |
+          mkdir -p build/game
+          javac -encoding UTF-8 --release 17 -d build/game src/*.java
+          jar --create --file GridEscape.jar --main-class GameLauncher -C build/game . -C resources .
+      - name: Verify game and pathfinding
+        run: |
+          java -Djava.awt.headless=true -cp GridEscape.jar GameV2Tests
+          java -Djava.awt.headless=true -cp GridEscape.jar ProjectTests

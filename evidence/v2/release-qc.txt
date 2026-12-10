@@ -1,0 +1,47 @@
+BLACKOUT v0.2 - playable upgrade, 2026-12-10
+
+Implemented priorities:
+- Player-triggered E hack, two relay circuits, paired gate swaps, range check,
+  cooldown, first-use score, objective lock, atomic proposal/commit and safe rollback.
+- No periodic automatic gate toggles in the game.
+- Patrol, Suspicious, Chase, Search, Return; 90-degree/range-six cone, wall/corner
+  occlusion, 600ms suspicion, last-seen goal and search-to-patrol recovery.
+- Same A*/Dijkstra core, bounded resumable planner, stale request validation.
+- Original pixel-art characters/tiles and walk frames, terminal wiring, vision
+  overlays, action particles, new menu/HUD, reduced-motion and optional original WAV cues.
+- 20ms simulation ticks, buffered input and one-shot action repeat suppression.
+
+Automated game tests: PASS, 259455 checks in the recorded final run.
+Count may vary slightly with real-time planner scheduling; scenario coverage is fixed.
+- Controller movement: 120/480/1080ms for costs 1/4/9.
+- Ten consecutive tiles under coarse 50ms callbacks: 1200/4800ms for costs 1/4;
+  verifies elapsed time is not lost at each movement boundary.
+- Hack range/cooldown/score and entire-circuit rollback on a reserved closing gate.
+- No wall vision, conservative corner occlusion, 300 sampled LOS symmetry cases.
+- Suspicion -> Chase -> last-seen Search -> Return -> Patrol and hidden-player goal test.
+- Old map/algorithm/run results, bounded queue replacement and NO PATH backoff.
+- Capture/respawn, shield, opposing-edge movement, persistence of relay activation.
+- Full default mission won with three live guards under both algorithms:
+  3 cores, 2 relays, 2 hacks, 1 detection, 3 lives, 9280ms simulated elapsed.
+  The scripted input driver uses ordinary movement/E with visible danger avoidance.
+- Ten-minute accelerated random simulation with algorithm changes/hacks/restarts.
+- Swing start click, movement/E bindings, key-repeat latch, combo, mute/reduced motion,
+  resize, restart and timer/audio cleanup.
+
+Core regression: PASS; 300 small seeded grids vs independent Bellman-Ford,
+100 graph mutations, controlled examples, resumption, batch and ASCII I/O.
+See core-regression.txt; timing-related assertion count can vary by host load.
+
+Visual review:
+- Menu and inspector preview rendered from the actual components offscreen.
+- first-hack.png, first-detection.png, mission-complete.png captured from real
+  simulation/controller event states; CSV replay included per algorithm.
+- Reviewed layout, sprite baseline, FOV/gate readability and outcome overlays.
+- These are not native screenshots or measured human play sessions.
+
+Native and audio-device limits: see native-check.txt. Real titled window reached;
+computer-use state capture failed; no claim of completed native keyboard/audio QA.
+
+Scope left for later: separate tutorial/campaign, flow-field experiment,
+updated final coursework report, formal human playtest/balance and full-frame profiling.
+Baseline v0.1 preserved. No Blackboard submission performed.

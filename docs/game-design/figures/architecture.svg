@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="503" height="440" preserveAspectRatio="xMinYMin meet" viewBox="0 0 503 440" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="503" height="440"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-440)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="158" y="356" width="188" height="66" rx="7" ry="0" style="stroke: rgb(79%,84%,87%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(93%,96%,96%); fill-rule: evenodd;"/>
+			<text x="169" y="402" style="font-family: Plan-Bold; font-size: 10px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,804) scale(1,-1)">GameController</text>
+			<text x="169" y="385" style="font-family: Plan; font-size: 8.7px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,770) scale(1,-1)">Input, clock, screens, commands</text>
+			<rect x="15" y="238" width="210" height="78" rx="7" ry="0" style="stroke: rgb(79%,84%,87%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(93%,96%,96%); fill-rule: evenodd;"/>
+			<text x="26" y="296" style="font-family: Plan-Bold; font-size: 10px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,592) scale(1,-1)">GameModel</text>
+			<text x="26" y="279" style="font-family: Plan; font-size: 8.7px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,558) scale(1,-1)">Luật chơi, entities, phase</text>
+			<text x="26" y="265" style="font-family: Plan; font-size: 8.7px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,530) scale(1,-1)">Không phụ thuộc Swing</text>
+			<rect x="278" y="238" width="210" height="78" rx="7" ry="0" style="stroke: rgb(79%,84%,87%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(93%,96%,96%); fill-rule: evenodd;"/>
+			<text x="289" y="296" style="font-family: Plan-Bold; font-size: 10px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,592) scale(1,-1)">PathPlanningService</text>
+			<text x="289" y="279" style="font-family: Plan; font-size: 8.7px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,558) scale(1,-1)">Goal snapshot, revision, budget</text>
+			<text x="289" y="265" style="font-family: Plan; font-size: 8.7px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,530) scale(1,-1)">Kết quả phải được kiểm chứng</text>
+			<rect x="15" y="124" width="210" height="65" rx="7" ry="0" style="stroke: rgb(79%,84%,87%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(93%,96%,96%); fill-rule: evenodd;"/>
+			<text x="26" y="169" style="font-family: Plan-Bold; font-size: 10px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,338) scale(1,-1)">RenderSnapshot / GamePanel</text>
+			<text x="26" y="152" style="font-family: Plan; font-size: 8.7px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,304) scale(1,-1)">Chỉ đọc để vẽ, HUD, overlay</text>
+			<rect x="278" y="124" width="210" height="65" rx="7" ry="0" style="stroke: rgb(79%,84%,87%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(93%,96%,96%); fill-rule: evenodd;"/>
+			<text x="289" y="169" style="font-family: Plan-Bold; font-size: 10px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,338) scale(1,-1)">Pathfinder.Search + Grid</text>
+			<text x="289" y="152" style="font-family: Plan; font-size: 8.7px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,304) scale(1,-1)">A* / Dijkstra dùng cùng core</text>
+			<rect x="15" y="16" width="210" height="64" rx="7" ry="0" style="stroke: rgb(79%,84%,87%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(93%,96%,96%); fill-rule: evenodd;"/>
+			<text x="26" y="60" style="font-family: Plan-Bold; font-size: 10px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,120) scale(1,-1)">LevelLoader / Validator</text>
+			<text x="26" y="43" style="font-family: Plan; font-size: 8.7px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,86) scale(1,-1)">Resource ASCII + Properties</text>
+			<rect x="278" y="16" width="210" height="64" rx="7" ry="0" style="stroke: rgb(79%,84%,87%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(93%,96%,96%); fill-rule: evenodd;"/>
+			<text x="289" y="60" style="font-family: Plan-Bold; font-size: 10px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,120) scale(1,-1)">Lab + Metrics / CSV</text>
+			<text x="289" y="43" style="font-family: Plan; font-size: 8.7px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,86) scale(1,-1)">20-100 agents, benchmark</text>
+			<path d="M 205,356 L 120,316 Z" style="stroke: rgb(6%,48%,51%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="120 316, 125.9997 315.9391, 123.7772 320.6618" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,48%,51%); fill-rule: evenodd;"/>
+			<path d="M 300,356 L 383,316 Z" style="stroke: rgb(6%,48%,51%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="383 316, 379.266 320.6965, 377 315.9945" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,48%,51%); fill-rule: evenodd;"/>
+			<path d="M 225,280 L 278,280 Z" style="stroke: rgb(6%,48%,51%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="278 280, 272.5973 282.6098, 272.5973 277.3902" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,48%,51%); fill-rule: evenodd;"/>
+			<text x="240.994140625" y="294" style="font-family: Plan; font-size: 8px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,588) scale(1,-1)">query</text>
+			<path d="M 278,251 L 225,251 Z" style="stroke: rgb(6%,48%,51%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="225 251, 230.4027 248.3902, 230.4027 253.6098" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,48%,51%); fill-rule: evenodd;"/>
+			<text x="244.21484375" y="238" style="font-family: Plan; font-size: 8px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,476) scale(1,-1)">path</text>
+			<path d="M 120,238 L 120,189 Z" style="stroke: rgb(6%,48%,51%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="120 189, 122.6098 194.4027, 117.3902 194.4027" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,48%,51%); fill-rule: evenodd;"/>
+			<text x="125.0" y="218.5" style="font-family: Plan; font-size: 8px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,437) scale(1,-1)">snapshot</text>
+			<path d="M 383,238 L 383,189 Z" style="stroke: rgb(6%,48%,51%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="383 189, 385.6098 194.4027, 380.3902 194.4027" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,48%,51%); fill-rule: evenodd;"/>
+			<text x="388.0" y="218.5" style="font-family: Plan; font-size: 8px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,437) scale(1,-1)">search</text>
+			<path d="M 383,124 L 383,80 Z" style="stroke: rgb(6%,48%,51%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="383 80, 385.6098 85.40268, 380.3902 85.40268" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,48%,51%); fill-rule: evenodd;"/>
+			<text x="388.0" y="107.0" style="font-family: Plan; font-size: 8px;fill: rgb(9%,15%,23%); stroke:none;" transform="translate(0,214) scale(1,-1)">metrics</text>
+			<path d="M 15,80 L 15,215 Z" style="stroke: rgb(6%,48%,51%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="15 215, 12.39021 209.5973, 17.60979 209.5973" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,48%,51%); fill-rule: evenodd;"/>
+			<path d="M 15,215 L 75,238 Z" style="stroke: rgb(6%,48%,51%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="75 238, 69.02113 238.5031, 70.88941 233.6293" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,48%,51%); fill-rule: evenodd;"/>
+			<text x="124.81103515625" y="427" style="font-family: Plan-Bold; font-size: 10px;fill: rgb(6%,48%,51%); stroke:none;" transform="translate(0,854) scale(1,-1)">RANH GIỚI LOGIC - MỘT ỨNG DỤNG JAVA OFFLINE</text>
+		</g>
+	</g>
+</svg>

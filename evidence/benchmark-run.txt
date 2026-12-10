@@ -1,0 +1,17 @@
+50 open_unit DIJKSTRA: mean 0.700 ms, p95 1.243 ms, expanded 1252
+50 open_unit ASTAR: mean 0.061 ms, p95 0.136 ms, expanded 34
+50 weighted_obstacles DIJKSTRA: mean 0.563 ms, p95 1.185 ms, expanded 1126
+50 weighted_obstacles ASTAR: mean 0.255 ms, p95 0.725 ms, expanded 214
+100 open_unit DIJKSTRA: mean 2.666 ms, p95 4.684 ms, expanded 5228
+100 open_unit ASTAR: mean 0.095 ms, p95 0.164 ms, expanded 69
+100 weighted_obstacles DIJKSTRA: mean 1.588 ms, p95 3.328 ms, expanded 3776
+100 weighted_obstacles ASTAR: mean 0.405 ms, p95 0.989 ms, expanded 631
+250 open_unit DIJKSTRA: mean 13.560 ms, p95 24.194 ms, expanded 32570
+250 open_unit ASTAR: mean 0.382 ms, p95 0.518 ms, expanded 167
+250 weighted_obstacles DIJKSTRA: mean 13.688 ms, p95 23.735 ms, expanded 28029
+250 weighted_obstacles ASTAR: mean 3.977 ms, p95 8.503 ms, expanded 5283
+500 open_unit DIJKSTRA: mean 59.811 ms, p95 108.968 ms, expanded 125057
+500 open_unit ASTAR: mean 0.940 ms, p95 1.326 ms, expanded 326
+500 weighted_obstacles DIJKSTRA: mean 53.038 ms, p95 96.476 ms, expanded 104954
+500 weighted_obstacles ASTAR: mean 12.524 ms, p95 28.941 ms, expanded 16959
+BENCHMARK COMPLETE: D:\AIEJV\midterm\DSA_A09_Pathfinding\evidence

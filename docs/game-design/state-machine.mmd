@@ -1,0 +1,19 @@
+stateDiagram-v2
+    [*] --> Menu
+    Menu --> Loading: Play
+    Loading --> Running: level valid
+    Loading --> Menu: load error
+    Running --> Paused: P / Escape / focus lost
+    Paused --> Running: Resume
+    Paused --> Lab: Open lab
+    Menu --> Lab: Open lab
+    Lab --> Paused: Return to existing run
+    Lab --> Menu: Return with no run
+    Running --> Won: all cores and exit
+    Running --> Lost: health zero or time zero
+    Won --> Loading: Play again
+    Lost --> Loading: Retry
+    Paused --> Loading: Restart
+    Won --> Menu
+    Lost --> Menu
+    Paused --> Menu

@@ -1,0 +1,20 @@
+id,priority,day,task,depends_on,acceptance,status
+P00,P0,D1,Native launch and keyboard probe,,Real Windows window and keyboard work,planned
+P01,P0,D1,GameModel clock phases and rules,P00,Headless clock and terminal-state tests pass,planned
+P02,P0,D1,Load and validate one bundled level,P01,Map loads from JAR regardless of cwd,planned
+P03,P0,D2,Input movement terrain duration and render,P02,Four-way movement obeys walls and weights,planned
+P04,P0,D2,Collectibles exit health and retry,P03,Complete one winning and one losing run,planned
+P05,P0,D2,One NPC using existing Pathfinder,P03,Route is valid and AI reaches sampled goal,planned
+P06,P0,D3,Dynamic request scheduler identities and latest goals,P05,No stale commit or endless goal cancellation,planned
+P07,P0,D3,Gate events revision invalidation and occupancy guards,P06,No blocked or reserved cell becomes occupied by a gate,planned
+P08,P0,D3,Three NPCs collision respawn and invulnerability,P04;P06,Capture obeys one-damage cooldown,planned
+P09,P0,D4,Menu pause focus and Lab lifecycle,P08,Hidden screens do not run timers,planned
+P10,P0,D4,Inspector and shared algorithm selection,P09,Real selected-agent trace and both algorithms use shared core,planned
+P11,P0,D4,Readable game art and HUD,P08,Playable at 1024x768 without color-only cues,planned
+P12,P0,D5,Core game integration and native test matrix,P07;P10;P11,T01-T18 covered and native evidence recorded,planned
+P13,P0,D5,Benchmarks frame metrics and build-tagged CSV,P12,Same inputs and clearly scoped measurements,planned
+P14,P0,D6,Update technical report and demo guide,P13,Report matches final game build not wireframes,planned
+P15,P0,D7,Package clean launch smoke and rehearsal,P14,Verified JAR ZIP manifest and five-minute demo,planned
+X01,P1,after_P0,Two additional levels,P12,Each level validated and playtested,optional
+X02,P1,after_P0,EMP stun ability,P12,No change to path optimality and tested cooldown,optional
+X03,P1,after_P0,Sound transitions and high score,P12,Polish does not block input or release,optional

@@ -1,0 +1,17 @@
+flowchart TB
+    Input[Keyboard / Menu / Focus] --> Controller[GameController: commands and fixed ticks]
+    Controller --> Model[GameModel: rules, entities, phase, clock]
+    Controller --> Planning[PathPlanningService: latest goals, revisions, soft budget]
+    Model -->|map and movement events| Planning
+    Planning -->|validated path results| Model
+    Planning --> Search[Pathfinder.Search: A* or Dijkstra]
+    Search --> Grid[Grid: four-way weighted graph]
+    Model --> Snapshot[RenderSnapshot: read-only frame view]
+    Snapshot --> View[GamePanel: render and HUD]
+    Loader[LevelLoader + Validator: ASCII / Properties] --> Model
+    Lab[Algorithm Lab: 20-100 agents] --> Search
+    Lab --> Batch[BatchScheduler: fixed query workloads]
+    Batch --> Search
+    Planning --> Metrics[Metrics snapshot]
+    Model --> Metrics
+    Metrics --> Export[Worker: CSV / report evidence]

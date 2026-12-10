@@ -1,0 +1,15 @@
+Read-only probe of v0.1 GameController; 2026-12-10, Java 21.
+Input held toward the next walkable tile; controller receives 50-ms pulses.
+Source: D:\AIEJV\midterm\tmp\quality-research\MovementTimingProbe.java
+No production gameplay source was modified for this experiment.
+
+terrain_cost,intended_step_ms,observed_controller_ms
+1,120,150
+4,480,500
+9,1080,1100
+
+Observed entry-duration ratio cost4/cost1 = 500/150 = 3.333..., not 4.
+This is simulation/controller quantization. It is not a native input-latency
+measurement, monitor frame-time measurement or complete playtest result.
+The 20-ms direct-model tests can pass exact durations while the production
+controller's 50-ms tick still rounds arrivals up and discards excess time.

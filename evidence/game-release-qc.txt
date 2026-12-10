@@ -1,0 +1,50 @@
+GRID ESCAPE - playable-first build v0.1, 2026-12-09
+
+BUILD
+- New GridEscape.jar with GameLauncher entry point, compiled --release 17.
+- Level ASCII and Properties embedded as classpath resources in the JAR.
+- Packaged JAR loaded and rendered its menu successfully from a different cwd
+  (D:\AIEJV\midterm), output game-cwd-check.png, exit code 0.
+- Baseline PathfindingSandbox.jar remains separate.
+
+AUTOMATED GAME CHECKS
+- Final GameTests run passed 95,799 checks. See game-tests.txt.
+- Movement / wall bounds / terrain duration / short keyboard tap buffering.
+- Unique core collection, locked exit, score, complete win and time/capture loss.
+- Respawn, invulnerability, opposing movement collision with unequal durations.
+- Pause/resume clock, focus-loss action, clean restart and request run identity.
+- Old map / run / algorithm results rejected; bounded queue replacement.
+- NO PATH does not retry without changes; occupied/reserved gate and flood-fill guards.
+- Default level completed by ordinary direction commands under both NPC
+  algorithms with all three enemies active: 3 cores, 3 lives remaining,
+  10.9 seconds simulated time, 2 effective gate changes in the recorded test.
+  The test driver avoids visible enemy neighborhoods; no AI, gate, health or
+  collection rule is disabled to obtain that win.
+- Ten-minute simulated random play with captures, restarts, gates and algorithm
+  changes passed invariants. This was accelerated simulation, not native play.
+- Headless Swing start MouseEvent, key actions, pause button, algorithm combo,
+  trace toggle, restart, result rendering, small layout and disposal passed.
+
+CORE REGRESSION
+- Baseline ProjectTests passed in game JAR; 300 seeded random grids vs independent
+  Bellman-Ford, 100 consecutive updates, batch scheduling and ASCII roundtrip.
+- See game-core-regression.txt. Assertion count may vary with timed frame count.
+
+VISUALS
+- game-menu.png and game-playing.png rendered by actual Swing components offscreen.
+- Screens visually inspected; not concept wireframes, not native screenshots.
+- The playing preview sets up an initial query trace; it is not recorded live input.
+
+NATIVE LIMIT
+- Windows inventory confirmed the real titled game window after launch.
+- Native observation failed in computer-use; no physical/native keyboard or
+  complete native gameplay verification. See game-native-check.txt.
+- No claim of 60 FPS, full T01-T18 acceptance or final balanced gameplay.
+
+SCOPE
+- One level, three NPCs, three cores, three lives, 120-second timer.
+- Dynamic gates and soft 4ms planning budget; independent NPCs, no NPC collision avoidance.
+- Lab can be opened; game pauses and remains paused when returning.
+- No sound, extra levels, EMP, save/high score or updated final game report.
+- Prior technical report describes sandbox baseline, not completed game.
+- No Blackboard upload/submission performed.

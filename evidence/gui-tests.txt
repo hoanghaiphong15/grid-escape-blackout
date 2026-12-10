@@ -1,0 +1,2 @@
+GUI SMOKE PASS: route worker, play/pause, real canvas mouse event, dynamic detour 4->6, algorithm selector, 100-agent table, reset.
+This is a headless Swing integration test; native desktop mouse/window behavior has not been verified.

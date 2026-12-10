@@ -1,0 +1,7 @@
+Java 21.0.8
+VM Java HotSpot(TM) 64-Bit Server VM
+OS Windows 11 amd64
+CPUs 16
+Max heap bytes 1073741824
+Seed 20261209+n; queries=40 per workload; warmups=30; 4-way; destination entry costs; nearest-rank p95
+Peak heap: sum of JVM heap-pool peaks, approximate process-wide allocation high-water mark; includes GC/other allocations, not exact live algorithm memory.

@@ -1,0 +1,19 @@
+BLACKOUT v0.2 - 2026-12-10
+
+Opened a copy of the packaged build from releases/v0.2/GridEscape.jar with
+the installed JDK 21 javaw executable. Windows inventory returned a native
+window titled "GRID ESCAPE: BLACKOUT - v0.2".
+
+Screenshot-only inspection via the Computer Use helper failed with an expired
+continuation. No native input was sent after the failed state observation.
+
+Confirmed: the JAR reached a real titled Windows game window.
+Not confirmed: physical/native keyboard and mouse interaction, actual audio
+device output, native input latency, full-frame performance, or a human playtest.
+
+Headless Swing action tests, model tests and simulation replay are separately
+recorded and must not be described as native playtest evidence.
+
+Final clean packaging has a different JAR hash than the native probe copy.
+All 34 selected game/core runtime class entries match byte-for-byte.
+Exact hashes and scope: artifact-integrity.json.

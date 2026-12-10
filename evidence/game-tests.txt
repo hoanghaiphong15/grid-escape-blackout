@@ -1,0 +1,11 @@
+PASS movement, weighted timing, walls, core uniqueness, locked exit, win/loss, pause
+PASS capture, respawn, invulnerability and opposing movement collision
+PASS goal snapshots, NPC progress, stale revision/run/algorithm rejection, coalescing, NO PATH backoff
+PASS occupied/reserved gates, map revision, reopen and connectivity guard
+PASS input precedence, focus pause, elapsed clock, catch-up cap and restart
+DEFAULT LEVEL RUN: ASTAR state=WON cores=3 lives=3 elapsed=10900ms gates=2
+DEFAULT LEVEL RUN: DIJKSTRA state=WON cores=3 lives=3 elapsed=10900ms gates=2
+PASS 10-minute simulated random play, dynamic gates, algorithm changes; restarts=51
+PASS headless Swing: actual start mouse event, action bindings, pause, algorithm, trace, restart, result, small layout, cleanup
+ALL GAME CHECKS PASSED: 95799
+Headless tests do not establish native window, OS focus or physical keyboard behavior.

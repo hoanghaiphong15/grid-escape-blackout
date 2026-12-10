@@ -1,0 +1,16 @@
+GRID ESCAPE v0.1 - native window check, 2026-12-09
+
+Launched the packaged GridEscape.jar with the installed JDK 21 javaw executable.
+Windows inventory returned a real window titled "GRID ESCAPE - The Relay".
+
+The computer-use tool failed while reading that native window. Both the
+accessibility-backed observation and the screenshot-only recovery failed with
+an expired continuation. No native key input was sent after those failures.
+
+Confirmed: packaged application reached a titled native Windows game window.
+Not confirmed: physical keyboard input, native start-button click, OS focus
+behavior, complete interactive native win/loss, or native frame performance.
+
+Those behaviors are covered only by model/headless Swing tests where stated.
+The user should launch run-game.cmd and try the controls on the presentation
+machine. This is a playable-first build, not final coursework acceptance.
