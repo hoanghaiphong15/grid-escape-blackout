@@ -5,4 +5,4 @@ PASS 300 seeded random grids against independent Bellman-Ford
 PASS 100 consecutive obstacle/terrain changes
 PASS resumable search, 100-agent FIFO batch, soft budgets, stale-state rejection
 PASS ASCII import/export and malformed-input rejection
-ALL CHECKS PASSED: 4966 assertions (frame count can vary with host load)
+ALL CHECKS PASSED: 5018 assertions (frame count can vary with host load)

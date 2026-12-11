@@ -10,6 +10,7 @@
 /reference/
 /MANIFEST.sha256.json
 /evidence/v2/artifact-integrity.json
+/evidence/coursework/runs/
 /.publish/
 .env
 .env.*

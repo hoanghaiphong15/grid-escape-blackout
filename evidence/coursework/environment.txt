@@ -1,0 +1,11 @@
+BLACKOUT v0.2 coursework experiment
+Java 21.0.8
+VM Java HotSpot(TM) 64-Bit Server VM
+OS Windows 11 amd64
+CPUs 16
+Base seed 20261210
+Seeds 3; repetitions 2; queries per seed 40; warmups 30 on 50x50 per static child
+Static: separate JVM per size/workload/algorithm; -Xms64m -Xmx1g. GC requested after warmup; not a GC guarantee.
+Static query wall time includes array initialization, search and recovery; excludes validation/CSV/rendering. Nearest-rank pooled p95.
+Batch: same endpoints for both methods and budgets; scheduler-call time only, no drawing, no real frame sleep.
+Peak heap: sum of heap-pool peak used bytes in each isolated case, includes map/CSV/runtime allocations; pool peaks may be asynchronous. Not exact algorithm live memory or RSS.

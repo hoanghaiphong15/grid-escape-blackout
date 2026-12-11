@@ -22,9 +22,14 @@
 
 ## Correctness và giới hạn
 
+- Cập nhật học phần: Lab có năm preset, bảng so sánh hai thuật toán, cột điều khiển cuộn và test live edit 4->6->4 không pause.
+- Benchmark học phần: 3.840 query tĩnh, 216 cấu hình batch qua bốn kích thước/hai thuật toán/ba seed, 12.240 route batch và 300 edits; có kiểm tra coverage/pair/frame accounting và hash.
+- Đóng gói bằng allowlist, bỏ dữ liệu local và xác minh CRC/SHA-256 trước khi thay ZIP; có test regression.
+- Báo cáo PDF/HTML/JSON cập nhật theo v0.2, 20 trang nội dung, có chặn số liệu/source/JAR không khớp.
+
 - Nhịp simulation 20ms: kiểm tra thời gian bước và hành trình dài qua controller, sửa mất thời gian ở ranh giới bước cũ.
 - Chống autorepeat cho E/P/R và giữ buffering chuyển hướng.
 - Full mission, mutation/LOS/FSM, atomic hack, Swing actions và 10-minute simulation qua test.
 - Build game dùng thư mục class riêng, sạch; resource đóng trong JAR, baseline v0.1 được giữ.
 - Native window được thấy, nhưng công cụ đọc cửa sổ lỗi; native keyboard, audio-device và human playtest chưa xác nhận.
-- Chưa triển khai flow field, tutorial/campaign riêng hoặc cập nhật báo cáo nộp môn. Xem PLAY_GAME.md và evidence/v2/release-qc.txt.
+- Chưa triển khai flow field, tutorial/campaign riêng; native/human playtest và thông tin hành chính nộp bài còn cần xác nhận. Xem PLAY_GAME.md và docs/DELIVERY_QA.md. Các log release-qc cũ là snapshot trước cập nhật học phần.

@@ -10,7 +10,13 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -27,3 +33,10 @@ jobs:
         run: |
           java -Djava.awt.headless=true -cp GridEscape.jar GameV2Tests
           java -Djava.awt.headless=true -cp GridEscape.jar ProjectTests
+          java -Djava.awt.headless=true -cp GridEscape.jar SandboxApp --gui-test
+      - name: Verify benchmark protocol and packaging
+        run: |
+          java -Djava.awt.headless=true -Xmx1g -cp GridEscape.jar Benchmark build/benchmark-smoke --quick
+          python tools/verify_benchmark.py build/benchmark-smoke --quick
+          python tools/test_benchmark_validation.py build/benchmark-smoke --quick
+          python tools/test_packaging.py

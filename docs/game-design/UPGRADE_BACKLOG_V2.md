@@ -1,6 +1,6 @@
 # Backlog cải thiện v2 - 10/12/2026
 
-Tất cả mục dưới đây là proposed, chưa hoàn thành. Ưu tiên theo thứ tự, không theo số lượng tính năng.
+Các tiêu chí dưới đây là kế hoạch ban đầu. Cập nhật 10/12: V2-02/03/04 đã triển khai và qua test; V2-06 có art/audio và toggles nhưng device QA còn thiếu; V2-07 đã có benchmark đầy đủ; V2-10 đã cập nhật báo cáo và đóng gói. V2-01/05/09 còn phần native/tutorial/human playtest; V2-08 và optional chưa triển khai. Trạng thái bằng chứng hiện tại xem `../DELIVERY_QA.md`.
 
 | ID | Mức | Công việc | Xong khi |
 |---|---|---|---|

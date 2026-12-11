@@ -1,10 +1,12 @@
+param([string]$Python = 'python')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-& "$PSScriptRoot\build.ps1"
-New-Item -ItemType Directory -Path 'evidence' -Force | Out-Null
-& java -cp build ProjectTests 2>&1 | Tee-Object -FilePath 'evidence\tests.txt'
-if ($LASTEXITCODE -ne 0) { throw 'Correctness tests failed' }
-& java '-Djava.awt.headless=true' -jar PathfindingSandbox.jar --gui-test 2>&1 | Tee-Object -FilePath 'evidence\gui-tests.txt'
-if ($LASTEXITCODE -ne 0) { throw 'Swing integration tests failed' }
-& java -Xmx1g -cp build Benchmark evidence 2>&1 | Tee-Object -FilePath 'evidence\benchmark-run.txt'
+& "$PSScriptRoot\verify-game.ps1"
+& java '-Djava.awt.headless=true' -Xmx1g -cp GridEscape.jar Benchmark evidence/coursework 2>&1 | Tee-Object -FilePath 'evidence\coursework-run.txt'
 if ($LASTEXITCODE -ne 0) { throw 'Benchmark failed' }
+& $Python tools/verify_benchmark.py evidence/coursework
+if ($LASTEXITCODE -ne 0) { throw 'Benchmark coverage verification failed' }
+& $Python tools/test_benchmark_validation.py evidence/coursework
+if ($LASTEXITCODE -ne 0) { throw 'Benchmark corruption regression failed' }
+& $Python tools/test_packaging.py
+if ($LASTEXITCODE -ne 0) { throw 'Packaging regression failed' }

@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "mode": "full",
+  "static_queries": 3840,
+  "paired_queries": 1920,
+  "batch_configurations": 216,
+  "batch_completed_queries": 12240,
+  "dynamic_edits": 300,
+  "sha256": {
+    "benchmark.csv": "41757a6228368dae9e80de847083ad979f8a0a59d866fca9591334f7e6ab0dfc",
+    "queries.csv": "1122d5522c918d710950d7b8932e508774a9fddb778d58bd66669822541276b0",
+    "frames.csv": "65c0f0abb68ba415ae59b7d44e7dd9f1e8c33278f6761a1ac8df93cb6d179632",
+    "frame-summary.csv": "4e2e0385e8d2bff9aa46815228387c8968e5210e8f0d6baf1df9a4bbb2a54ab5",
+    "dynamic.csv": "b0c8be880997859bce1248863d3a4940447a6e89c4298771e24d3381394ce6ae",
+    "environment.txt": "2a660b2726c683675f6fffbd4697dda14df9b3c0a47c1a22de230f26796de3ae",
+    "measured-core.json": "accc0efcbd8bbe77e1b55f20016e753c9e89ce746c8a6a0095ceb31d380e94af"
+  },
+  "source_sha256": {
+    "src/BatchScheduler.java": "eb6910c118462b442de8715a7b8ef7194c1dc7b51a37295565b4e5cef6731372",
+    "src/Benchmark.java": "6f364e687514a89d3e944a5124ba961697e9347381b817427ec8999a6a8a1c67",
+    "src/GameAudio.java": "b49a6dd5fb687e99549d0bdb87e57cafc507cf26a4f9c0e3034e27f692fe3b97",
+    "src/GameController.java": "6833e8df318cbee87e82dde2d60072b669bb77d1818baeb8256488e267efeb22",
+    "src/GameLauncher.java": "21ef29a91bb8e750ad48bba843bc81a1e40fd4a4b6fcc23c9f16ecfaeeb303e9",
+    "src/GameModel.java": "a0c6624519e1f9047a8f43dd90277927957a34d11748eee6f130741e04279333",
+    "src/GamePanel.java": "1f9495b33bdbe7064f61c014f9fd9843f3d5c9dad854b675e88157c4445c568c",
+    "src/GamePathScheduler.java": "98f8758f51abd10e9495597d9e2ead5491cf13d15cc00fc81427897b19d8a82d",
+    "src/GameShell.java": "d730e49d5851f11b9751551bfe35fac5310c1caf26b00e6830975bef42a8f813",
+    "src/GameTests.java": "257563ed9748fa7c46455878a062aecdfa9e9da2049645b4c21711c6213ce2d8",
+    "src/GameV2Tests.java": "51b2960a424b81817c5058ad724aec036869f66a77688de861bc6a8b444e0672",
+    "src/Grid.java": "18cb3236c5ea1410c0498201ed82d54c1d195265fe6bf723d190303d7548d6d6",
+    "src/LevelDefinition.java": "1e2a254a2d8020e06e675a0e18dcc1621a9042a6f4bee530eb087d1133037730",
+    "src/LevelLoader.java": "47d2c0fcdf0c05b310c9dcb49d007845ad1bc1bbb1acd54104c2888ecac06362",
+    "src/Pathfinder.java": "62be2bb04c3e75131a0e0587b575c995c48102522a4d71d90643921bd6438ae0",
+    "src/PerceptionSystem.java": "a5595c537d8374db7b5e36055f12c55db8f9a76f376240e29f59278334a01e8e",
+    "src/ProjectTests.java": "463a22e433bba323fde4d95bcd616a66596ab055cd914b3c653cd1bac0997aba",
+    "src/SandboxApp.java": "460ac2648e3910f36e5071e93b108787614becacb331127fa7adf786805bc4ee",
+    "src/SpriteAtlas.java": "d6a7aac08e20f900430c5e67f35ef8621ac362fbec8d56ad08b6a4b2e5482cdc"
+  },
+  "game_jar_sha256": "c4cf6938d25ee971a5e65b00e73ef940cdecc5266107c3a2bb75e782fdb9c941",
+  "measured_core_class_sha256": {
+    "BatchScheduler$Frame.class": "fc5c1037532e8e38f8876903cdb801ba49413d6d829482792c667fbd76fa2b43",
+    "BatchScheduler$Query.class": "b8899fb3f27777b62e415f9e99af7e9c54be4d89a5b8f4b8c27ddfd7ffaf1d72",
+    "BatchScheduler.class": "9fad1aabd46cb351bd32133d8901eab357f825c36336d22bf70d9fdc3e3e2c22",
+    "Grid.class": "78be280b877b355812e65d89d5103dce0e3f7574f2697e96ed6c2228103e0062",
+    "Pathfinder$Algorithm.class": "e6e3d12048b5a4a98c43a1a31a5a773ba665998bc095dbf42b1fd3e992d72b9f",
+    "Pathfinder$Entry.class": "e21bbf533e899afc198276e291fd56b338b0a9e28f737476a565a7a9a57e21fc",
+    "Pathfinder$Result.class": "408b44309451f9b162d814f4390b60acde79f14d72430cc4c735b3e95f6e9e6c",
+    "Pathfinder$Search.class": "cdda10fdb3a2586948ca03e7d09ef3b95f6025f562891e591faf7aae0e48660e",
+    "Pathfinder.class": "0109ec276d93abdebbe0ed65d6c8d793ddea3ad35e1970be9c118c881da152cc"
+  }
+}

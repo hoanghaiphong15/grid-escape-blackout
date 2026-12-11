@@ -30,9 +30,10 @@ Bản PDF tiếng Việt để đọc/share nằm ở `../../output/pdf/GRID_ESC
 |---|---|
 | Lõi Grid/Pathfinder và batch sandbox | Đã có và có test/log baseline |
 | Thiết kế, wireframe, kiến trúc, backlog | Đã soạn, đã kiểm tra bố cục PDF |
-| Luật game, điều khiển, collision, màn chơi | Planned |
-| GridEscape.jar | Chưa có |
-| Chơi thử cửa sổ Windows thật | Chưa xác nhận |
+| Luật game, điều khiển, collision, màn chơi | Đã triển khai v0.2; test rules/controller/mission pass |
+| GridEscape.jar | Đã có v0.2; Lab preset/comparison và benchmark đã cập nhật |
+| Báo cáo và đóng gói | Đã cập nhật; xem ../../docs/DELIVERY_QA.md |
+| Chơi thử cửa sổ Windows thật | Đã mở được cửa sổ; native input/audio và human playtest chưa xác nhận |
 | Đăng ký đề tài với thầy, MSSV, giờ đóng cổng | Chưa xác nhận |
 
 Tạo lại PDF bằng `tools/build_game_design.py` với runtime Python có ReportLab và pypdf; script dùng font Arial của Windows cho tiếng Việt. Không cần chạy lại benchmark khi chỉ sửa hồ sơ thiết kế. Khi đổi luật hoặc contract, cập nhật tài liệu liên quan trước khi chuyển status backlog.

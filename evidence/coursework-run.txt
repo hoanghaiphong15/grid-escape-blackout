@@ -1,0 +1,29 @@
+STATIC 50-open_unit-ASTAR: 240 queries, mean 0.150 ms, p95 0.472 ms
+STATIC 50-open_unit-DIJKSTRA: 240 queries, mean 0.714 ms, p95 1.637 ms
+STATIC 50-weighted_obstacles-ASTAR: 240 queries, mean 0.227 ms, p95 0.588 ms
+STATIC 50-weighted_obstacles-DIJKSTRA: 240 queries, mean 0.724 ms, p95 1.780 ms
+STATIC 100-open_unit-ASTAR: 240 queries, mean 0.295 ms, p95 0.944 ms
+STATIC 100-open_unit-DIJKSTRA: 240 queries, mean 3.527 ms, p95 6.861 ms
+STATIC 100-weighted_obstacles-ASTAR: 240 queries, mean 0.983 ms, p95 2.769 ms
+STATIC 100-weighted_obstacles-DIJKSTRA: 240 queries, mean 1.777 ms, p95 3.393 ms
+STATIC 250-open_unit-ASTAR: 240 queries, mean 0.445 ms, p95 0.948 ms
+STATIC 250-open_unit-DIJKSTRA: 240 queries, mean 14.020 ms, p95 26.988 ms
+STATIC 250-weighted_obstacles-ASTAR: 240 queries, mean 4.852 ms, p95 14.447 ms
+STATIC 250-weighted_obstacles-DIJKSTRA: 240 queries, mean 16.975 ms, p95 36.693 ms
+STATIC 500-open_unit-ASTAR: 240 queries, mean 1.515 ms, p95 2.956 ms
+STATIC 500-open_unit-DIJKSTRA: 240 queries, mean 103.295 ms, p95 208.205 ms
+STATIC 500-weighted_obstacles-ASTAR: 240 queries, mean 28.253 ms, p95 82.458 ms
+STATIC 500-weighted_obstacles-DIJKSTRA: 240 queries, mean 87.386 ms, p95 184.571 ms
+BATCH complete: 50 seed 0
+BATCH complete: 50 seed 1
+BATCH complete: 50 seed 2
+BATCH complete: 100 seed 0
+BATCH complete: 100 seed 1
+BATCH complete: 100 seed 2
+BATCH complete: 250 seed 0
+BATCH complete: 250 seed 1
+BATCH complete: 250 seed 2
+BATCH complete: 500 seed 0
+BATCH complete: 500 seed 1
+BATCH complete: 500 seed 2
+BENCHMARK COMPLETE: D:\AIEJV\midterm\DSA_A09_Pathfinding\evidence\coursework

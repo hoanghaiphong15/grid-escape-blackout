@@ -1,0 +1,580 @@
+[
+  {
+    "title": "1. BLACKOUT objectives and the A09 contract",
+    "paragraphs": [
+      "GRID ESCAPE: BLACKOUT v0.2 is an offline Java stealth game and an accompanying Algorithm Lab. The player collects three cores, activates two relay circuits and reaches extraction within three minutes. Each hack changes the traversable graph while guards continue to plan routes. The game supplies a concrete application; the Lab exposes the algorithmic experiments required by A09 [1].",
+      "Both modes use the same Grid and Pathfinder classes. The Lab supplies map editing, ASCII input, selectable endpoints, replayed search traces and 20-100 independent agents. The game supplies three guards, directional perception, a finite-state controller and transactional gate changes. Three gameplay guards are not claimed to satisfy the 20-100-agent requirement: that requirement is demonstrated in the Lab.",
+      "The study asks whether A* and Dijkstra agree on optimal cost, how their expanded regions differ, how map updates invalidate routes, and how a cooperative scheduler distributes pending queries under a soft time allowance. All numerical comparisons use generated CSV data. Screenshots are component renders, not proof of a human playtest."
+    ],
+    "table": null,
+    "code": null,
+    "figure": "game",
+    "caption": "Figure 1. Actual BLACKOUT component rendered offscreen from a simulation state; this is not a native gameplay recording."
+  },
+  {
+    "title": "2. Problem definition and graph model",
+    "paragraphs": [
+      "Let a map have width W and height H, with V = W x H possible cells. Each cell has an integer terrain value in {0,1,...,9}. Zero denotes an obstacle and is not a traversable vertex. A positive value denotes the cost of entering that cell. A location (x,y) is encoded as id = yW + x. Integer IDs allow the implementation to index primitive arrays directly without allocating a graph-node object for every cell.",
+      "A traversable cell has edges to its traversable east, south, west and north neighbors. There is no diagonal motion, no wraparound at row boundaries, and no corner-cutting rule because diagonals do not exist. The graph is implicit: neighbors are computed when a cell is expanded. There are at most four outgoing edges per vertex, so E <= 4V. Although adjacency is geometrically symmetric, the weighted edges may be asymmetric: moving into swamp can cost 4 while returning into road costs 1.",
+      "For a path p=(v0,...,vl), cost(p)=sum(weight(vi), i=1..l). The starting cell is free. A walkable start equal to the goal has a one-cell path and cost zero. If either endpoint is blocked, the answer is NO PATH, including the case of an identical blocked endpoint. Invalid IDs are rejected. These rules remove ambiguity when checking expected costs or comparing different algorithms.",
+      "The route operation returns a found flag, cost, cell sequence and search metrics. A failed search uses cost -1 and an empty path. Multiple optimal routes may exist; the application promises equal optimal cost and deterministic behavior under its tie rules, rather than identical paths between A* and Dijkstra. Terrain edits increment a map revision, making it possible to detect a search that no longer describes the current graph.",
+      "Maps are bounded to 1..500 cells in each dimension. The upper bound keeps the intended desktop experiment manageable and ensures that all supported path costs fit comfortably in a long. The benchmark uses square maps, but the loader and search also support rectangular maps. Input validation rejects unsupported symbols and ragged rows before replacing the current GUI map."
+    ],
+    "table": [
+      [
+        "Contract",
+        "Defined behavior"
+      ],
+      [
+        "Movement",
+        "Four directions; no diagonals"
+      ],
+      [
+        "Terrain",
+        "0 blocked; 1..9 destination entry cost"
+      ],
+      [
+        "Coordinates",
+        "Zero based; top-left origin"
+      ],
+      [
+        "Endpoint rule",
+        "Blocked endpoint => NO PATH"
+      ],
+      [
+        "Unreachable result",
+        "found=false, cost=-1, path=[]"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "3. Worked examples and expected results",
+    "paragraphs": [
+      "The first controlled example is the catalog scenario. On a 5-column, 2-row unit-cost grid, choose start (0,0) and goal (4,0). The direct route has four moves and cost 4. Blocking (2,0) removes that direct route. A valid replacement moves to the second row, crosses beneath the obstacle, and returns to the goal row. It has six moves and cost 6. Unblocking the cell restores a cost-4 optimum. This small example is useful for demonstrating reactive updates because the expected answer can be verified by hand.",
+      "The weighted example uses a 5-column, 3-row grid. Start is (0,1), goal is (4,1), and the three interior cells of that row have cost 9. The direct route costs 9+9+9+1=28. The route through an adjacent unit-cost row requires six moves and costs 6. An algorithm that only minimizes the number of edges would choose incorrectly. Both product algorithms must return cost 6, although they may choose different equally cheap detours.",
+      "For an unreachable example, a complete vertical wall separates the start from the goal. Search must empty its frontier and return NO PATH. Removing a cell from that wall can restore connectivity. If start and goal coincide on a traversable cell, the correct cost is zero; the result must not be mistaken for failure merely because there are zero moves.",
+      "The executable checks validate four-way adjacency, traversability, reconstructed cost and deterministic ties. The Lab integration test loads the catalog preset, starts playback, dispatches a mouse edit without pausing, checks cost 6 and continued playback, then unblocks the same cell and checks cost 4. Separate presets test the weighted detour, disconnected map and identical endpoints. Native window/input behavior remains a separate acceptance task."
+    ],
+    "table": [
+      [
+        "Scenario",
+        "Expected cost"
+      ],
+      [
+        "Open 5 x 2, (0,0) -> (4,0)",
+        "4"
+      ],
+      [
+        "Same map, block (2,0)",
+        "6"
+      ],
+      [
+        "Same map, unblock (2,0)",
+        "4"
+      ],
+      [
+        "Weighted middle row",
+        "6"
+      ],
+      [
+        "Disconnected regions",
+        "-1 / NO PATH"
+      ],
+      [
+        "Walkable start equals goal",
+        "0"
+      ]
+    ],
+    "code": "Unit map before edit:      Weighted map:\nS...G                     .....\n.....                     S999G\n                          .....\nBlock (2,0):\nS.#.G                     Direct cost = 28\n.....                     Detour cost = 6",
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "4. Data structures and representation",
+    "paragraphs": [
+      "The grid stores one byte per cell. A byte is sufficient because the allowed terrain range is 0..9. This avoids creating adjacency lists for a regular lattice. The neighbor method performs a constant number of arithmetic and boundary checks. A map copy duplicates the terrain array and preserves its revision; the GUI worker searches that snapshot so that mouse edits do not mutate the graph currently being searched.",
+      "A search keeps a long[] of best known distances, an int[] of predecessors and a boolean[] of closed flags. Distances initially contain Long.MAX_VALUE, while parents contain -1. The open frontier is a Java PriorityQueue whose entries contain a cell ID, the recorded g value and f priority. Search control, relaxation, stale-entry checks and reconstruction are implemented in the project. The standard library supplies the heap operations; the report does not claim that the heap itself was implemented from scratch.",
+      "When tracing is enabled, expansionOrder records the sequence of closed cells. discoveredAt stores the expansion counter at which each cell was first reached by a successful relaxation. During replay, a cell first appears as discovered and later appears as expanded. The display is therefore based on real search history. It does not pretend to reconstruct every heap entry, every later distance decrease or the exact historical queue order.",
+      "The batch scheduler stores an ordered list of route queries and a list of completed results. Only one Search object is active at a time. This keeps the large distance/parent arrays independent of the number of queued agents. Completed results retain their route and metrics, while batch searches disable the full trace. A GUI table associates each result with its query endpoints and NPC number.",
+      "Primitive arrays make the per-cell work predictable and keep iteration locality reasonable. The trade-off is initialization: every fresh search fills arrays over the entire grid, even if A* reaches its goal after exploring only a few cells. Reusing generation-stamped work arrays could reduce this overhead, but would require a careful ownership policy because the single-route worker and batch search may run separately."
+    ],
+    "table": [
+      [
+        "Structure",
+        "Purpose",
+        "Asymptotic size"
+      ],
+      [
+        "byte[] terrain",
+        "Entry cost / obstacle",
+        "O(V)"
+      ],
+      [
+        "long[] distance",
+        "Best known g",
+        "O(V)"
+      ],
+      [
+        "int[] parent",
+        "Path recovery",
+        "O(V)"
+      ],
+      [
+        "boolean[] closed",
+        "Finalized cells",
+        "O(V)"
+      ],
+      [
+        "PriorityQueue<Entry>",
+        "Next candidate",
+        "O(E) worst case"
+      ],
+      [
+        "Trace arrays (optional)",
+        "Replay evidence",
+        "O(V)"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "5. Dijkstra baseline and its invariant",
+    "paragraphs": [
+      "Dijkstra selects the open candidate with the smallest tentative path cost g. The source starts at distance zero. When an edge from u to v offers a smaller cost, the algorithm updates distance[v], records u as parent[v], and places a new candidate into the heap. A popped candidate is ignored if its recorded g is obsolete or its cell has already been closed. The search stops when a valid goal candidate is removed, not when the goal is first discovered.",
+      "The key invariant is that a closed cell has its final shortest-path distance. Suppose the next minimum-g candidate were more expensive than a better route. That route would have a first still-open vertex after some closed prefix. Relaxation from that prefix would already have placed a candidate no more expensive than the supposed better route, contradicting selection of the larger minimum. Positive entry costs satisfy the nonnegative-weight condition used by this argument [2].",
+      "The implementation uses the same Search state machine for both algorithms, selecting a zero heuristic for Dijkstra. This avoids duplicating route-recovery and budget-resumption logic. It also means that agreement between the two product algorithms alone is not a fully independent correctness argument. A shared error in the neighbor or cost logic could affect both; the tests therefore include a separately written Bellman-Ford oracle and direct path validation.",
+      "Dijkstra is a useful baseline because it does not use knowledge of the goal direction. In an open grid it typically expands a broad distance region before the target is finalized. On difficult obstacle maps that broad exploration is also a strength: it remains correct without a heuristic design. The purpose of the comparison is to measure how much work goal-directed search can avoid on the declared workloads."
+    ],
+    "table": null,
+    "code": "distance[start] = 0; push(start, g=0)\nwhile frontier is not empty:\n    u = pop minimum valid candidate\n    if u is stale or closed: continue\n    close u\n    if u == goal: return recovered route\n    for each traversable neighbor v of u:\n        candidate = distance[u] + weight[v]\n        if candidate < distance[v]:\n            distance[v] = candidate; parent[v] = u\n            push(v, g=candidate)\nreturn NO PATH",
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "6. A* heuristic and optimality reasoning",
+    "paragraphs": [
+      "A* changes the queue priority from g to f=g+h. In this project h(v)=abs(xv-xgoal)+abs(yv-ygoal). This Manhattan estimate counts the minimum number of required orthogonal moves on an empty grid. Every legal move costs at least one, so obstacles and expensive terrain can only increase the true cost. The heuristic is consequently an admissible lower bound. It remains valid after a terrain edit because the allowed minimum movement cost remains one.",
+      "The stronger property is consistency. For adjacent traversable u and v, Manhattan distance can decrease by at most one. Therefore h(u) <= 1+h(v) <= weight[v]+h(v). Along a route, reduced edge costs weight[v]+h(v)-h(u) are nonnegative. Ordering candidates by g+h can thus be viewed as Dijkstra under a potential transformation; when a valid goal candidate is popped, its path cost is optimal. This is why closed cells need not be reopened under the supported heuristic and cost model.",
+      "The implementation does not multiply h by an arbitrary speed-up factor. Doing so could destroy the lower-bound property and turn the algorithm into a different, potentially suboptimal weighted-A* variant. It also does not use diagonal distance because diagonal motion is unsupported. The ordinary Manhattan formulation is a familiar example of using the movement model to construct a heuristic [3]. The consistency derivation above applies specifically to this implementation.",
+      "Heap ties use ascending f, then descending g, then ascending cell ID. A larger g among equal-f candidates often favors progress toward the target on open-grid plateaus. The tie rule does not change f and therefore does not weaken the optimality condition. It may change which of several optimal routes is displayed. Deterministic tie handling makes repeated runs and debugging easier.",
+      "A* does not guarantee fewer expansions or lower latency on every graph. If obstacles force exploration of a large region, the estimate can provide little guidance. If all cells have high cost, using the safe lower bound one is conservative. Small queries also pay the O(V) initialization cost. Those limits are evaluated through multiple sizes and discussed separately from the mathematical guarantee of optimal cost."
+    ],
+    "table": [
+      [
+        "Priority component",
+        "Definition"
+      ],
+      [
+        "g(v)",
+        "Known route cost from source"
+      ],
+      [
+        "h(v)",
+        "Manhattan distance x 1"
+      ],
+      [
+        "f(v)",
+        "g(v) + h(v)"
+      ],
+      [
+        "Goal stopping rule",
+        "Pop a valid goal entry"
+      ],
+      [
+        "Equal priorities",
+        "Higher g, then lower cell ID"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "7. Heap updates, stale entries and recovery",
+    "paragraphs": [
+      "Java PriorityQueue does not offer an indexed decrease-key operation. Searching the queue to remove an arbitrary old candidate would add linear work. The project instead uses lazy updates: a successful relaxation pushes a new immutable entry, leaving any previous entry in place. Each entry records the g value at insertion. At removal, it is accepted only if that value equals the current distance and the cell is not already closed.",
+      "This rule is important when multiple routes reach the same cell. A more expensive candidate may have been enqueued earlier, then superseded by a cheaper route. Without a stale check, the old candidate could expand the cell again or produce misleading trace counts. The closed flag and recorded-g comparison make expansion counts refer to finalized cells, while pushes count all inserted candidates. PeakOpen measures the maximum number of heap entries, including obsolete entries that have not yet been removed.",
+      "Every successful relaxation records parent[v]=u. Once the goal has been finalized, recovery first walks the predecessor chain to determine its length, allocates an int array, and fills it backwards. For positive weights, a predecessor has lower g than its child, so the chain cannot contain a zero-cost cycle. A reachable source equal to the goal is handled as a path of length one. Unreachable queries return an empty array without attempting to follow parents.",
+      "A separate pathCost routine checks that the recovered sequence begins and ends at the requested locations, contains only walkable cells, uses four-way adjacent steps, and sums destination weights correctly. The benchmark validates every successful route with this routine. Small-map tests additionally compare the reported cost with the independent oracle. The validation does not rely on a visually plausible green line.",
+      "There is a memory trade-off. Lazy updates simplify integration with a standard heap but permit more entries than the number of discovered vertices. The general bound is expressed using E rather than assuming one heap entry per vertex. On a four-neighbor grid, E is linear in V, so the resulting worst-case asymptotic memory is still linear. Object allocation and garbage collection can nevertheless affect measured latency."
+    ],
+    "table": null,
+    "code": "on relaxation improvement:\n    distance[v] = candidate\n    parent[v] = u\n    frontier.add(Entry(v, candidate, candidate + h(v)))\n\non heap removal e:\n    if closed[e.cell]: skip\n    if e.g != distance[e.cell]: skip\n    otherwise finalize e.cell",
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "8. Dynamic graphs and atomic gate transactions",
+    "paragraphs": [
+      "A route belongs to a particular graph revision. Changing a wall or terrain value increments Grid.version. The Lab cancels its old worker, copies the current map and replans from the current NPC cell; only the latest generation may replace the displayed result. Replay and route indices are reset while the play/pause state is preserved for live obstacle edits.",
+      "BLACKOUT adds a transaction around the map update. E is accepted only near a terminal and after a 1,200 ms cooldown. A proposed circuit swaps its paired gates on a candidate grid. A closing gate may not contain or reserve the player or a guard, including an actor already moving into that cell. Connectivity to objectives is checked before committing the whole circuit. Rejection leaves both gates unchanged.",
+      "An accepted hack updates the live topology and invalidates guard paths. Each route request carries run ID, request ID, graph revision, agent ID, source, goal and selected algorithm. The scheduler and model reject results owned by an old run, revision, algorithm or source. A restart therefore cannot inherit a route from the previous mission.",
+      "The implementation reuses map representation and game state, but does not reuse shortest-path search trees. Every accepted topology change starts fresh searches. The map write itself is O(1) per changed cell; snapshot copies and reachability validation are O(V+E), followed by the cost of new route searches. A circuit hack must not be described as an O(1) end-to-end operation.",
+      "This design prioritizes a small correctness argument. Incremental algorithms could reuse work after local changes, but would add invariants and invalidation cases. The measured full-replanning baseline makes such a future comparison possible without attributing unimplemented incremental behavior to the current game."
+    ],
+    "table": [
+      [
+        "Update stage",
+        "Ownership / cost"
+      ],
+      [
+        "Lab edit",
+        "Generation + snapshot; full replan"
+      ],
+      [
+        "Game proposal",
+        "Range/cooldown/occupancy/connectivity"
+      ],
+      [
+        "Game commit",
+        "All circuit cells or none"
+      ],
+      [
+        "Result acceptance",
+        "Run + request + revision + algorithm + source"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "9. Resumable searches and soft compute budgets",
+    "paragraphs": [
+      "Pathfinder.Search retains distance, parent, closed flags and heap entries across step calls. A step removes at most maxPops candidates and checks an absolute nanoTime deadline before the next removal. An unfinished query resumes in the next scheduler call. Completing a route also requires reconstruction, which occurs inside the caller's measured scheduler interval.",
+      "BatchScheduler runs one FIFO search at a time. The user chooses the frame allowance in milliseconds; the Lab reports completed queries, pending queries, elapsed time and cumulative overruns. A pending query is unfinished work, not a failed route. NO PATH is reported only after the search exhausts its frontier or rejects blocked endpoints.",
+      "GamePathScheduler uses the same search core with bounded, replaceable per-guard requests. Duplicate obsolete requests do not grow the queue without limit. The game passes a 4 ms planning allowance from GameController, while the simulation advances in 20 ms increments with a bounded catch-up loop.",
+      "Neither scheduler is a hard real-time system. Array allocation, one heap operation, path recovery, garbage collection and operating-system scheduling may cross a deadline. An overrun is recorded using the observed interval rather than hidden by rounding. Small deadline-check overshoots can make the overrun percentage high even when the excess is only microseconds; the evaluation also reports duration and maximum excess.",
+      "The 16 ms Swing timer is a requested callback interval, not a verified 60 FPS promise. Update p95 in the game excludes painting. Benchmark frame rows measure scheduler calls with no rendering or real frame sleep. These different time scopes are kept separate so that algorithm measurements do not become unsupported statements about native responsiveness."
+    ],
+    "table": [
+      [
+        "Metric",
+        "Included work"
+      ],
+      [
+        "Static query wall time",
+        "Initialization + search + reconstruction"
+      ],
+      [
+        "Lab Search ms",
+        "Initialization + search steps"
+      ],
+      [
+        "Batch frame ms",
+        "One scheduler call, including recovery"
+      ],
+      [
+        "Game Update p95",
+        "Controller pulse; excludes paint"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "10. Agents, guard perception and planning trade-offs",
+    "paragraphs": [
+      "The Lab models 20, 50 or 100 agents with independently selected endpoints. New goals queues another batch, and edits can restart planning from current agent positions. Agents are animated along individually valid paths. They do not reserve space against one another, so independent shortest paths do not imply collision-free multi-agent navigation.",
+      "BLACKOUT uses three guards to create readable encounters. Their decision states are PATROL, SUSPICIOUS, CHASE, SEARCH and RETURN. Perception uses a directional 90-degree cone with range six cells and conservative wall/corner occlusion. Continuous sight raises suspicion for 600 ms; sustained loss of sight changes pursuit into a search of the last observed position.",
+      "Perception chooses a desired goal; A* or Dijkstra chooses a route to that goal. The planner is not responsible for deciding whether the player is visible. After losing sight, a guard does not receive the hidden player position as an omniscient destination. This separation makes behavioral tests distinct from shortest-path correctness tests.",
+      "FIFO scheduling retains one active search and limits simultaneous search-array memory, but a long query can delay later agents. Holding all completed paths still costs O(KL) for K agents and path length L. Round-robin search states could improve fairness at the cost of retaining multiple O(V) workspaces. Shared reverse searches would help common-goal workloads, but are not implemented.",
+      "Terrain weights affect actual movement duration in the game: player cost 1/4/9 takes 120/480/1,080 ms of simulation time. The Lab animation advances by inspection ticks and does not model those travel durations. Route cost is the same mathematical entry-cost sum in both modes; presentation clocks serve different purposes."
+    ],
+    "table": [
+      [
+        "Concern",
+        "Algorithm Lab",
+        "BLACKOUT game"
+      ],
+      [
+        "Agent count",
+        "20-100",
+        "3 guards"
+      ],
+      [
+        "Goal selection",
+        "User / seeded batch",
+        "Perception and FSM"
+      ],
+      [
+        "Map updates",
+        "Interactive editor",
+        "Terminal gate circuits"
+      ],
+      [
+        "Travel timing",
+        "Inspection animation",
+        "Terrain-scaled simulation"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "11. Time complexity analysis",
+    "paragraphs": [
+      "Let V count all grid cells and E count directed traversable neighbor links. Grid creation, copying and the initialization of the search arrays take O(V). A cell becomes closed at most once under the consistent heuristic. Each outgoing edge is considered at most once from its closed source, and each successful improvement can enqueue another candidate. There are at most O(E) insertions and removals in the lazy heap. Heap operations cost O(log(E+1)), giving O(V + E log(E+1)) time including initialization.",
+      "On the supported four-way grid, E <= 4V. The bound simplifies to O(V log V), with an additional O(L) reconstruction cost for a path of L cells. Since L <= V for a simple positive-cost shortest path, reconstruction does not change that worst-case bound. The heuristic itself is O(1). Both Dijkstra and A* have the same grid worst-case asymptotic bound; their practical difference is the region expanded before the goal is finalized.",
+      "The best practical search can pop only the source when start equals goal, but the present implementation still allocates and initializes O(V) arrays. Consequently, its end-to-end best-case cost is O(V), not O(1). On an open map, A* may expand roughly a route-length sequence because of its heuristic and tie policy, yet the initialization term remains. It would be misleading to infer an O(L) total implementation bound from the green route alone.",
+      "Blocking, unblocking or changing one terrain value is O(1) in the core map. The GUI then copies the map and launches a fresh search, so edit-to-result time includes O(V) copy and allocation plus route computation. For K independent agents, worst-case total route work is O(K V log V). Splitting the work into frames changes latency distribution and backlog, not this total bound.",
+      "Replay rendering is separate from search timing. The canvas currently scans all V cells and reconstructs an expanded mask for each repaint, giving O(V) drawing preparation per repaint plus graphics operations. The GUI is an inspection tool rather than an optimized game renderer. Search benchmarks exclude rendering, so they should not be interpreted as full-frame application timings.",
+      "In BLACKOUT, the additional gate connectivity check is O(V+E), and vision/FSM logic is separate from route search. The Lab repaint bound does not describe the game's complete rendering pipeline."
+    ],
+    "table": [
+      [
+        "Operation",
+        "Time bound"
+      ],
+      [
+        "Map update only",
+        "O(1)"
+      ],
+      [
+        "Map copy / search initialization",
+        "O(V)"
+      ],
+      [
+        "One complete search",
+        "O(V + E log(E+1))"
+      ],
+      [
+        "Four-way grid search",
+        "O(V log V) worst case"
+      ],
+      [
+        "Path reconstruction",
+        "O(L)"
+      ],
+      [
+        "K routes",
+        "O(K V log V) worst case"
+      ],
+      [
+        "GUI repaint preparation",
+        "O(V)"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "12. Space complexity and memory accounting",
+    "paragraphs": [
+      "The grid consumes O(V) terrain storage. Search primitive arrays require approximately 8V bytes for distance, 4V for parents and V for closed flags, before array headers and alignment. A trace-enabled search adds two integer arrays, approximately 8V bytes. Thus the leading primitive payload is about 13V bytes without tracing or 21V bytes with tracing. The grid itself adds roughly V bytes; snapshots duplicate that terrain payload.",
+      "At 500x500, V=250,000. The non-trace primitive search payload is about 3.10 MiB, and the trace-enabled payload about 5.01 MiB, excluding the grid. These arithmetic estimates do not include heap entry objects, the heap backing array, result paths, array headers, object alignment, Swing components or JVM runtime structures. They are useful lower-level accounting, not a claim of exact live memory consumption.",
+      "The lazy frontier can contain O(E) entries. Completed batch routes can together hold O(KL) integers, reaching O(KV) in an extreme bound where each of K results has a long route. Only one batch search is active, but retaining its result paths still scales with the number and length of completed routes. If a trace is requested, the copied expansion order and discovered array remain available for replay after completion.",
+      "The benchmark records the sum of peak used values reported by JVM heap MemoryPoolMXBeans after resetting peak counters. Each static case now runs in a separate JVM, reducing carry-over from other algorithm/size cases. In-case map generation, warmup, formatting and runtime allocations still affect the peaks. Different pool peaks need not occur simultaneously, so this is not resident-set size or a precise algorithm object-graph measurement.",
+      "The evaluation reports structural memory reasoning, the isolated-case heap proxy and peak open-entry count together. Garbage collection can still produce non-monotonic results within and across cases. Dedicated allocation profiling could improve attribution further; the present experiment does not claim byte-exact live memory or a stable memory ranking between methods."
+    ],
+    "table": [
+      [
+        "Primitive payload at V=250,000",
+        "Approximate MiB"
+      ],
+      [
+        "Terrain byte array",
+        "0.24"
+      ],
+      [
+        "distance + parent + closed",
+        "3.10"
+      ],
+      [
+        "Two optional trace arrays",
+        "1.91"
+      ],
+      [
+        "Search arrays with trace",
+        "5.01"
+      ],
+      [
+        "Heap objects / GUI / JVM",
+        "Additional; implementation dependent"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "13. Implementation architecture and validated inputs",
+    "paragraphs": [
+      "The delivery contains {{source_count}} Java source files. Java 17 is the compilation target, with no external runtime libraries. Grid, Pathfinder and BatchScheduler form the reusable algorithmic layer. Benchmark and ProjectTests operate on this layer without Swing. LevelLoader validates a resource-backed mission before the game starts.",
+      "GameModel owns mission state, actors, gates, scoring and perception transitions. GameController owns held keys, buffered actions and elapsed-time accumulation. GamePathScheduler owns route requests. GamePanel and SpriteAtlas render state; GameShell owns controls, the timer, optional GameAudio and the owned Algorithm Lab window. Closing the Lab stops its timer and cancels work.",
+      "ASCII maps use # for walls, . or 1 for ordinary cells, and 2..9 for positive entry costs. The parser checks dimensions, symbols and equal row lengths before replacing a GUI map. Game resources additionally specify cores, terminals, paired circuits, patrols and a time limit. Level validation rejects overlapping special cells, invalid patrols and initially unreachable objectives.",
+      "The build uses a clean build/game output directory and embeds level/audio resources into GridEscape.jar. PathfindingSandbox.jar provides the standalone Lab built from the same clean classes. Executable tests throw on failure without requiring the -ea flag. The repository workflow is configured to run core, game, Lab, quick benchmark and packaging checks on Java 17 under Linux and Windows; configured coverage is not a claim that an unpushed revision passed remote CI."
+    ],
+    "table": [
+      [
+        "Layer",
+        "Main classes"
+      ],
+      [
+        "Graph/search",
+        "Grid, Pathfinder, BatchScheduler"
+      ],
+      [
+        "Game rules",
+        "LevelDefinition, LevelLoader, GameModel, PerceptionSystem"
+      ],
+      [
+        "Runtime",
+        "GameController, GamePathScheduler, GameShell, GameAudio"
+      ],
+      [
+        "Presentation",
+        "GamePanel, SpriteAtlas, SandboxApp"
+      ],
+      [
+        "Evidence",
+        "ProjectTests, GameV2Tests, Benchmark"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "14. Algorithm Lab and observable demonstrations",
+    "paragraphs": [
+      "The Lab is reachable through the game toolbar or java -jar GridEscape.jar --lab. Presets load the catalog detour, weighted detour, disconnected map, identical endpoints and a 100x100 batch scenario. Users can still import/save ASCII maps, choose endpoints, change terrain, step expansions and play/pause navigation. Controls scroll at smaller window sizes.",
+      "Compare A* / Dijkstra uses one map snapshot and one endpoint pair. The table shows cost, expanded cells, peak open entries and search compute time. Generation changes clear outdated comparisons. Equal cost between these two methods is a pairwise check; the independent Bellman-Ford oracle is exercised separately by ProjectTests.",
+      "For the live A09 scenario, load Catalog detour, press Play, and toggle cell (2,0) before the NPC reaches it. The expected source-fixed costs are 4, then 6, then 4 after unblocking. If the NPC has already moved, the remaining-route cost uses its current cell; reload the preset to reproduce the original numerical example."
+    ],
+    "table": null,
+    "code": null,
+    "figure": "lab",
+    "caption": "Figure 2. Weighted preset and paired comparison table rendered from the actual Swing component offscreen; not a native desktop capture."
+  },
+  {
+    "title": "15. Correctness coverage and evidence boundaries",
+    "paragraphs": [
+      "ProjectTests checks controlled detours, disconnected grids, blocked endpoints, a singleton map and identical source/goal. Three hundred seeded small maps are compared with an independently written Bellman-Ford implementation. One hundred consecutive terrain changes are checked against that oracle. Every returned route is checked for endpoints, adjacency, traversability and reconstructed cost.",
+      "The core suite also checks resumable execution, invalid budgets, stale revisions, a 100-query FIFO batch and ASCII round trips/malformed inputs. The Lab integration suite now checks all five presets, real component mouse events during continuous playback, 4-to-6-to-4 rerouting, pause, the paired comparison table, invalidation, both algorithms with 20/50/100 agents, resets and timer cleanup.",
+      "GameV2Tests checks terrain-scaled timing through the controller, continuous multi-tile movement, input buffering, repeat suppression, atomic circuit rollback, cooldown, relay/score persistence, line of sight, suspicion and state transitions. Ownership tests reject old map/run/algorithm results. Two scripted missions win with live guards under A* and Dijkstra using ordinary direction/E inputs; a ten-minute accelerated random simulation exercises restarts and algorithm changes.",
+      "Tests that check many simulation ticks produce a large assertion count. Coverage is described by scenarios rather than interpreting that count as a quality score. Offscreen Swing actions are not physical keyboard tests. The recorded native probe reached a titled window, but device audio, full-frame latency and formal human playtest acceptance remain unverified.",
+      "Packaging has a separate regression fixture. It plants .git, .publish, hidden files, backup, build and downloaded-course files and checks that they are excluded. Both ZIP types are reopened for CRC and SHA-256 verification, and a missing required runtime JAR must fail packaging."
+    ],
+    "table": [
+      [
+        "Evidence",
+        "Scope"
+      ],
+      [
+        "evidence/v2/core-regression.txt",
+        "Independent oracle + core contracts"
+      ],
+      [
+        "evidence/v2/lab-tests.txt",
+        "Presets + live edits + comparisons + batches"
+      ],
+      [
+        "evidence/v2/game-tests.txt",
+        "Game rules, controller, missions and soak"
+      ],
+      [
+        "tools/test_packaging.py",
+        "Allowlist and archive integrity regression"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "16. Experimental protocol and reproducibility",
+    "paragraphs": [
+      "The current experiment is stored in evidence/coursework. Static comparisons cover 50, 100, 250 and 500 cells per side, open-unit and weighted-obstacle maps, three deterministic seeds, two repetitions and 40 endpoint pairs per seed. Each size/workload/algorithm row contains 240 queries. Across 16 rows this gives 3,840 measured queries, or 1,920 paired observations.",
+      "Each static size/workload/algorithm case runs in a separate JVM with -Xms64m -Xmx1g. Thirty warmup routes on a 50x50 map precede the case. A garbage collection is requested before resetting heap-pool peaks; this does not guarantee collection. Query wall time wraps the complete route call including allocation and recovery, while validation and CSV output occur afterward. Repetition order is deterministically shuffled and identical between methods.",
+      "Batch experiments use all four sizes, three seeds, both algorithms, 20/50/100 agents and 1/4/16 ms allowances: 216 configurations. Methods and budgets receive identical endpoints within a configuration. Complete costs are checked against untimed Dijkstra references after timing. The frame trace records completion, pending work, duration and overrun for every scheduler call.",
+      "Three seeded dynamic streams each apply 100 effective block/unblock events. A* and Dijkstra costs are compared after every edit. Independent-oracle correctness is established on smaller maps by ProjectTests, rather than treating a shared-core Dijkstra run as an independent implementation.",
+      "Nearest-rank p95 is computed from pooled observations; it is not a confidence interval. Three seeds and two repetitions improve coverage but do not remove JVM, garbage-collection or operating-system noise. Hardware/runtime details are in environment.txt. tools/verify_benchmark.py checks expected coverage, pair identities, frame accounting and file hashes before report generation."
+    ],
+    "table": [
+      [
+        "Experiment",
+        "Coverage"
+      ],
+      [
+        "Static",
+        "4 sizes x 2 workloads x 2 methods x 3 seeds x 2 repeats x 40"
+      ],
+      [
+        "Batch",
+        "4 sizes x 3 seeds x 2 methods x 3 agent counts x 3 budgets"
+      ],
+      [
+        "Dynamic",
+        "3 seeds x 100 edits"
+      ],
+      [
+        "Timing scope",
+        "Algorithm / scheduler only; excludes rendering"
+      ]
+    ],
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "17. Paired query performance and interpretation",
+    "paragraphs": [
+      "All {{paired_queries}} paired static observations agree on path cost, and successful routes pass direct path validation. The table and figure below use the same weighted-obstacle rows from the validated CSV. Each row pools 240 queries over three seeds and two repetitions. Open-unit results and all individual queries remain available in the package.",
+      "On these workloads, the heuristic reduces A* expansions relative to Dijkstra. This is an observed property of the supplied maps and endpoint pairs. It is not a guarantee of the same speedup on every graph. At large sizes, even a narrow A* explored region still pays O(V) array initialization. Equal-f tie-breaking also influences the open-map result.",
+      "The methods share movement, relaxation and route-recovery infrastructure. Cost agreement therefore complements the independent small-map oracle rather than replacing it. Timings include recovery and allocations; the Lab Search ms counter excludes recovery. The two timing scopes must not be compared as if they were identical."
+    ],
+    "table": "static",
+    "code": null,
+    "figure": "scaling",
+    "caption": "Figure 3. Weighted-map pooled p95 query latency and mean expanded cells; 240 queries per point."
+  },
+  {
+    "title": "18. Memory measurements and scaling limits",
+    "paragraphs": [
+      "The following rows record each isolated static case. The memory proxy is the sum of peak used values from JVM heap pools, not exact live algorithm memory and not resident-set size. Peaks need not occur simultaneously. Map generation, result objects, CSV formatting and runtime allocation contribute to the observed number.",
+      "Separate JVMs remove allocation carry-over between different algorithm/size cases, but warmup and in-case garbage collection still affect results. The structural account on content page 12 is therefore essential: distance, parent and closed arrays cost O(V); the lazy frontier is O(E), and retained batch paths can reach O(KV). Peak open entries are an additional algorithm-level measure.",
+      "A* can retain a wider frontier while closing fewer cells, so lower expansion counts do not imply lower values for every memory metric. This evaluation does not assign an exact byte saving to either method. Allocation profiling would be a useful follow-up, especially before introducing reusable workspaces or concurrent active searches."
+    ],
+    "table": "memory",
+    "code": null,
+    "figure": "memory",
+    "caption": "Figure 4. Per-case sum of JVM heap-pool peaks; runtime/allocation proxy, not exact algorithm RAM."
+  },
+  {
+    "title": "19. Batch throughput, overruns and graph changes",
+    "paragraphs": [
+      "All {{batch_configurations}} batch configurations finish, producing {{batch_completed_queries}} completed route results with reference cost agreement. The table selects 100 agents and a 4 ms allowance across all sizes. Frames/run averages the three seeds; q/frame divides total completed queries by total measured scheduler calls. Frame p95 is pooled from those calls. Full 1/4/16 ms results remain in CSV.",
+      "Overrun percentages include every positive excess. A deadline-driven loop often finishes just after its allowance because the final check/report occurs after timed work. At the same time, array initialization, recovery or garbage collection can cause materially larger excesses. frame-summary.csv includes maximum frame duration and maximum excess so that the magnitude is not concealed behind a percentage.",
+      "The dynamic stream contains {{dynamic_edits}} edits with equal A*/Dijkstra costs. Its route timer starts after the graph write and excludes mouse dispatch, snapshot copying, gate connectivity checks and drawing. It is a route-recomputation experiment, not a measurement of end-to-end hack feedback.",
+      "These results support cooperative, resumable planning rather than a strict frame-time guarantee. FIFO limits active-search memory but exposes head-of-line waiting. If stricter responsiveness were required, bounded initialization, workspace reuse and alternative scheduling would need separate implementation and experiments."
+    ],
+    "table": "frames",
+    "code": null,
+    "figure": null,
+    "caption": null
+  },
+  {
+    "title": "20. Discussion, limitations and submission scope",
+    "paragraphs": [
+      "BLACKOUT v0.2 integrates A09 routing with a playable stealth mission and an inspectable Lab. The core returns optimal costs under positive destination-entry weights and a consistent Manhattan heuristic. Worked examples, independent-oracle tests, dynamic mutation checks, shared-workload comparisons and complete scripted missions support distinct parts of this claim.",
+      "The delivered improvement makes demonstrations reproducible: preset maps, a paired comparison table, a live-playback edit regression and complete batch experiments over 50x50 to 500x500 grids. Data validation checks coverage and identities before the report consumes the measurements. Runtime JARs embed the mission resources and a verified ZIP manifest identifies each packaged file.",
+      "The main limitations remain explicit. The game has one level and three independently planned guards; the Lab supplies the required larger batches. There is no collision-avoidance coordination, shared flow field or incremental search-tree repair. Budgets are soft. Component rendering and accelerated simulations do not establish native input/audio quality or human difficulty balance.",
+      "Future optimization should begin with measured bottlenecks. Generation-stamped arrays could reduce initialization, round-robin planning could change fairness, and a reverse field could serve many agents with a common goal. Each would require new correctness and invalidation contracts. Extra campaign content is outside this algorithmic evaluation.",
+      "Before submission, the presenter must verify the launchers, file dialogs and actual controls on the presentation computer, rehearse the source-fixed 4-to-6-to-4 example, and explain heuristic consistency, stale heap entries, revision ownership and memory accounting. Administrative topic approval, student identification and the exact cutoff are tracked separately in REQUIREMENTS.md.",
+      "The project was prepared with AI assistance for implementation, testing and documentation. The presenter is responsible for reviewing the implementation, following course disclosure rules and independently defending the work. This report does not assert instructor approval or that a Blackboard submission has occurred."
+    ],
+    "table": null,
+    "code": null,
+    "figure": null,
+    "caption": null
+  }
+]

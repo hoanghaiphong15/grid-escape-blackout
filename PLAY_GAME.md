@@ -8,7 +8,7 @@ Giải nén gói `BLACKOUT_Playable_v0.2.zip`, mở thư mục `BLACKOUT`, nhấ
 java -jar GridEscape.jar
 ```
 
-Bản trước được giữ tại `baseline/v0.1` trong workspace và gói ZIP v0.1 cũ. `PathfindingSandbox.jar`/`run.cmd` cũ vẫn là sandbox. Game mới nằm trong `GridEscape.jar` và mở bằng `run-game.cmd`.
+Bản trước được giữ riêng trong workspace. Game mới nằm trong `GridEscape.jar` và mở bằng `run-game.cmd`. Algorithm Lab có sẵn qua nút trên toolbar hoặc `java -jar GridEscape.jar --lab`; không cần JAR thứ hai. Repo/gói đồ án đầy đủ còn có launcher Lab độc lập `PathfindingSandbox.jar`/`run.cmd`.
 
 ## Nhiệm vụ và cách chơi
 
@@ -70,7 +70,7 @@ Hai lượt mission hoàn chỉnh có ba guard và perception thật, hack cả 
 
 ## Giới hạn bản chơi thử
 
-Một màn được nâng cấp; chưa có tutorial riêng, campaign, save/high score, flow field dùng chung hoặc phần báo cáo học phần viết lại cho game mới. Lab cũ vẫn có batch 20-100 agents. Chỉ số Update p95 loại trừ paint, không phải FPS. Budget tìm đường 4 ms là giới hạn mềm.
+Một màn được nâng cấp; chưa có tutorial riêng, campaign, save/high score hoặc flow field dùng chung. Báo cáo học phần đã cập nhật theo BLACKOUT v0.2 trong gói đồ án đầy đủ. Lab có năm preset, bảng so sánh A*/Dijkstra và batch 20-100 agents. Chỉ số Update p95 loại trừ paint, không phải FPS. Budget tìm đường 4 ms là giới hạn mềm.
 
 Công cụ đã thấy cửa sổ native BLACKOUT v0.2 nhưng lỗi khi chụp/đọc cửa sổ; bàn phím và âm thanh trên thiết bị thực chưa được xác nhận trong phiên này. Anh cần chạy thử trên máy trình bày. Đây là bản chơi được để góp ý, chưa phải kết luận đã nghiệm thu toàn bộ đồ án. Chưa nộp Blackboard.
 
@@ -85,3 +85,9 @@ java -cp GridEscape.jar ProjectTests
 ```
 
 Hoặc chạy `verify-game.ps1` để build và lưu test log. Nội dung level, patrol, terminals và circuits nằm trong `resources/levels/level01.properties`; thay đổi phải qua validation. Cần có cả source và resources khi build lại.
+
+## Demo DSA trong Algorithm Lab
+
+Chọn preset rồi bấm **Load selected scenario**. Có detour `4 -> 6 -> 4`, weighted detour cost 6, NO PATH, start=goal cost 0 và map batch 100x100. **Compare A* / Dijkstra** đo hai thuật toán trên cùng snapshot/endpoints, hiển thị cost, expanded, peak open và search ms. Search ms chưa gồm phục hồi đường; CSV benchmark đo cả route call.
+
+Với preset detour, nhấn Play rồi toggle ô (2,0) trước khi NPC đi tới nó: playback tiếp tục và đường đổi. Nếu NPC đã đi khỏi start, chi phí tính cho phần đường còn lại; load lại preset khi cần tái lập đúng ví dụ số. Các nút batch và legend nằm trong cột điều khiển có scrollbar.

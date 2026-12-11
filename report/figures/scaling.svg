@@ -70,8 +70,8 @@
 				<path d="M 43,112.5 L 236,112.5 Z" style="stroke: rgb(88%,90%,92%); stroke-linecap: butt; stroke-width: 0.25;"/>
 				<path d="M 43,134 L 236,134 Z" style="stroke: rgb(88%,90%,92%); stroke-linecap: butt; stroke-width: 0.25;"/>
 				<g transform="">
-					<polyline points="62.3 48.50972, 81.6 49.431, 139.5 58.20601, 236 89.48472" style="stroke: rgb(25%,41%,61%); stroke-linecap: round; stroke-width: 1.7; fill: None; fill-rule: evenodd;"/>
-					<polyline points="62.3 48.31158, 81.6 48.42514, 139.5 51.65629, 236 60.44467" style="stroke: rgb(12%,59%,46%); stroke-linecap: round; stroke-width: 1.7; fill: None; fill-rule: evenodd;"/>
+					<polyline points="62.3 48.76527, 81.6 49.45882, 139.5 63.7779, 236 127.3655" style="stroke: rgb(25%,41%,61%); stroke-linecap: round; stroke-width: 1.7; fill: None; fill-rule: evenodd;"/>
+					<polyline points="62.3 48.25275, 81.6 49.19058, 139.5 54.21217, 236 83.45703" style="stroke: rgb(12%,59%,46%); stroke-linecap: round; stroke-width: 1.7; fill: None; fill-rule: evenodd;"/>
 				</g>
 			</g>
 			<text x="90.005" y="153" style="font-family: Times-Bold; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,306) scale(1,-1)">p95 latency (ms)</text>
@@ -136,8 +136,8 @@
 				<path d="M 297,112.5 L 490,112.5 Z" style="stroke: rgb(88%,90%,92%); stroke-linecap: butt; stroke-width: 0.25;"/>
 				<path d="M 297,134 L 490,134 Z" style="stroke: rgb(88%,90%,92%); stroke-linecap: butt; stroke-width: 0.25;"/>
 				<g transform="">
-					<polyline points="316.3 48.48407, 335.6 49.62357, 393.5 60.05227, 490 93.13026" style="stroke: rgb(25%,41%,61%); stroke-linecap: round; stroke-width: 1.7; fill: None; fill-rule: evenodd;"/>
-					<polyline points="316.3 48.09189, 335.6 48.2713, 393.5 50.27149, 490 55.2922" style="stroke: rgb(12%,59%,46%); stroke-linecap: round; stroke-width: 1.7; fill: None; fill-rule: evenodd;"/>
+					<polyline points="316.3 48.42902, 335.6 49.74432, 393.5 58.91518, 490 90.17753" style="stroke: rgb(25%,41%,61%); stroke-linecap: round; stroke-width: 1.7; fill: None; fill-rule: evenodd;"/>
+					<polyline points="316.3 48.07925, 335.6 48.34402, 393.5 49.97303, 490 55.22031" style="stroke: rgb(12%,59%,46%); stroke-linecap: round; stroke-width: 1.7; fill: None; fill-rule: evenodd;"/>
 				</g>
 			</g>
 			<text x="334.555" y="153" style="font-family: Times-Bold; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,306) scale(1,-1)">Mean expanded cells</text>
