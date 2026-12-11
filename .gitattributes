@@ -8,3 +8,5 @@
 *.png binary
 *.wav binary
 *.pdf binary
+# Measured CSV/JSON bytes are bound by SHA-256; preserve their original newlines.
+evidence/coursework/** -text whitespace=cr-at-eol
