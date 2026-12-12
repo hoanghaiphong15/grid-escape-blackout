@@ -2,7 +2,8 @@ import java.util.*;
 
 /** Owns game time and keyboard state. A pulse is supplied by Swing or a test harness. */
 public final class GameController {
-    private final LevelDefinition level;
+    private LevelDefinition level;
+    final Campaign campaign;
     GameModel model;
     GamePathScheduler scheduler=new GamePathScheduler();
     private final LinkedHashMap<Integer,Integer> held=new LinkedHashMap<>();
@@ -15,12 +16,70 @@ public final class GameController {
     private final double[] pulseSamples=new double[3600];
     private int sampleCount,sampleIndex;
     boolean inspector;
+    GateTrace comparison;
+    int pinned=-1;
+    GateTrace.Pair lastSwitch(){
+        return comparison!=null&&comparison.valid(model)&&comparison.done()?comparison.best:null;
+    }
+    int selected(){
+        if(pinned>=0&&pinned<model.enemies.size())return pinned;
+        var last=lastSwitch();
+        if(last!=null)return last.agent();
+        for(var e:model.enemies)if(e.brain==GameModel.Brain.CHASE)return e.id;
+        return model.enemies.isEmpty()?-1:0;
+    }
+    private void useRelay(){
+        var snapshot=model.nearbyTerminal()>=0&&model.simulationMs>=model.hackReadyAt?new GateTrace(model):null;
+        if(model.hack()&&snapshot!=null){
+            snapshot.committed(model);comparison=snapshot;pinned=-1;
+        }
+    }
     boolean reducedMotion,muted;
-    public GameController(LevelDefinition level){this.level=Objects.requireNonNull(level);model=new GameModel(level,runSequence);}
+    public GameController(LevelDefinition level){this.level=Objects.requireNonNull(level);campaign=null;model=new GameModel(level,runSequence);}
+    GameController(Campaign campaign){
+        this.campaign=Objects.requireNonNull(campaign);
+        level=campaign.level(campaign.selected);model=new GameModel(level,runSequence);
+    }
+    void list(){
+        if(campaign==null||model.phase==GameModel.Phase.RUNNING)return;
+        if(model.phase!=GameModel.Phase.MENU&&model.phase!=GameModel.Phase.SELECT)
+            campaign.selected=model.level.stage.ordinal();
+        model.phase=GameModel.Phase.SELECT;scheduler.clear();comparison=null;clearTiming();
+    }
+    void begin(int index){
+        if(campaign==null||!campaign.open(index))return;
+        campaign.selected=index;level=campaign.level(index);inspector=false;
+        resetRun();
+    }
+    void primary(){
+        if(model.phase==GameModel.Phase.PAUSED){togglePause();return;}
+        if(model.phase==GameModel.Phase.RUNNING)return;
+        if(campaign!=null){
+            if(model.phase==GameModel.Phase.MENU){list();return;}
+            if(model.phase==GameModel.Phase.SELECT){begin(campaign.selected);return;}
+            if(model.phase==GameModel.Phase.WON){
+                int next=model.level.stage.ordinal()+1;
+                if(next<Campaign.COUNT)begin(next);else list();
+                return;
+            }
+        }
+        startOrRestart();
+    }
+    void choose(int slot){
+        if(model.phase==GameModel.Phase.SELECT){
+            if(slot>=0&&slot<Campaign.COUNT)campaign.selected=slot;
+        }else if(model.phase!=GameModel.Phase.MENU&&slot<model.enemies.size()){
+            inspector=true;pinned=slot;
+        }
+    }
     public void startOrRestart(){
+        if(campaign!=null&&(model.phase==GameModel.Phase.SELECT||model.phase==GameModel.Phase.MENU))return;
+        resetRun();
+    }
+    private void resetRun(){
         var algorithm=model.algorithm;
         model=new GameModel(level,++runSequence);model.algorithm=algorithm;model.start();
-        scheduler=new GamePathScheduler();clearTiming();droppedSimulationMs=0;pulses=0;sampleCount=sampleIndex=0;frameP95Ms=0;
+        scheduler=new GamePathScheduler();comparison=null;pinned=-1;clearTiming();droppedSimulationMs=0;pulses=0;sampleCount=sampleIndex=0;frameP95Ms=0;
     }
     public void menu(){model.phase=GameModel.Phase.MENU;scheduler.clear();clearTiming();}
     public void togglePause(){
@@ -28,11 +87,21 @@ public final class GameController {
         clearTiming();
     }
     public void focusLost(){model.pause();clearTiming();}
-    public void changeAlgorithm(Pathfinder.Algorithm a){model.changeAlgorithm(a);scheduler.clear();}
+    public void changeAlgorithm(Pathfinder.Algorithm a){
+        if(model.algorithm==a)return;
+        model.changeAlgorithm(a);scheduler.clear();comparison=null;pinned=-1;
+    }
     private void clearTiming(){held.clear();bufferedDirection=-1;interactRequested=false;lastNanos=-1;timeRemainderNanos=0;accumulatorMs=0;}
     public void interact(){if(model.phase==GameModel.Phase.RUNNING)interactRequested=true;}
     public double renderAdvanceMs(){return model.phase==GameModel.Phase.RUNNING?accumulatorMs:0;}
-    public void press(int key,int direction){held.remove(key);held.put(key,direction);bufferedDirection=direction;}
+    public void press(int key,int direction){
+        if(model.phase==GameModel.Phase.SELECT){
+            if(!held.containsKey(key))campaign.selected=Math.floorMod(campaign.selected+(direction<2?1:-1),Campaign.COUNT);
+            held.put(key,direction);return;
+        }
+        if(model.phase!=GameModel.Phase.RUNNING)return;
+        held.remove(key);held.put(key,direction);bufferedDirection=direction;
+    }
     public void release(int key){held.remove(key);}
     int direction(){int direction=-1;for(int v:held.values())direction=v;return direction;}
     public void pulse(long nowNanos){
@@ -47,15 +116,18 @@ public final class GameController {
         while(accumulatorMs>=STEP_MS&&steps<8&&model.phase==GameModel.Phase.RUNNING){
             int input=direction();if(input<0)input=bufferedDirection;
             boolean atBoundary=!model.player.moving();
-            if(atBoundary&&interactRequested){model.hack();interactRequested=false;}
+            if(atBoundary&&interactRequested){useRelay();interactRequested=false;}
             model.tick(STEP_MS,input);
             if(atBoundary)bufferedDirection=-1;
             accumulatorMs-=STEP_MS;steps++;
         }
         if(accumulatorMs>=STEP_MS){long dropped=accumulatorMs-accumulatorMs%STEP_MS;droppedSimulationMs+=dropped;accumulatorMs%=STEP_MS;}
+        if(model.phase==GameModel.Phase.WON&&campaign!=null)campaign.finish(model);
         if(model.phase==GameModel.Phase.RUNNING){
             for(var q:model.requests())scheduler.enqueue(q);
             scheduler.advance(model,4);
+            if(comparison!=null&&!comparison.valid(model))comparison=null;
+            if(comparison!=null&&scheduler.pending()==0&&!comparison.done())comparison.advance(model);
         }
         lastPulseMs=(System.nanoTime()-started)/1e6;pulseSamples[sampleIndex++%pulseSamples.length]=lastPulseMs;
         sampleCount=Math.min(sampleCount+1,pulseSamples.length);pulses++;

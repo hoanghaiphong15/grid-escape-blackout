@@ -14,8 +14,10 @@ public final class GameShell extends JPanel {
     final JComboBox<String> algorithm=new JComboBox<>(new String[]{"A*","Dijkstra"});
     final JCheckBox motion=new JCheckBox("Less motion");
     final JButton soundButton=new JButton("Sound on");
-    public GameShell(LevelDefinition level){
-        controller=new GameController(level);board=new GamePanel(controller);setLayout(new BorderLayout());setBackground(GamePanel.BG);
+    public GameShell(LevelDefinition level){this(new GameController(level));}
+    GameShell(Campaign campaign){this(new GameController(campaign));}
+    private GameShell(GameController c){
+        controller=c;board=new GamePanel(controller);setLayout(new BorderLayout());setBackground(GamePanel.BG);
         JPanel toolbar=new JPanel(new FlowLayout(FlowLayout.LEFT,10,8));toolbar.setBackground(GamePanel.PANEL);
         toolbar.setBorder(BorderFactory.createEmptyBorder(0,14,0,10));
         for(JButton b:new JButton[]{startButton,pauseButton,labButton,traceButton}){
@@ -27,7 +29,14 @@ public final class GameShell extends JPanel {
         motion.addActionListener(e->controller.reducedMotion=motion.isSelected());
         soundButton.setFocusable(false);soundButton.setBackground(new Color(31,51,70));soundButton.setForeground(GamePanel.TEXT);soundButton.setFont(new Font("SansSerif",Font.PLAIN,11));toolbar.add(soundButton);
         soundButton.addActionListener(e->toggleSound());
-        add(toolbar,BorderLayout.NORTH);add(board,BorderLayout.CENTER);
+        add(toolbar,BorderLayout.NORTH);add(board,BorderLayout.CENTER);toolbar.setVisible(false);
+        board.lab=this::openLab;
+        toolbar.setPreferredSize(new Dimension(0,44));
+        addComponentListener(new ComponentAdapter(){
+            public void componentResized(ComponentEvent e){
+                toolbar.setPreferredSize(new Dimension(0,getWidth()<960?84:44));revalidate();
+            }
+        });
         startButton.addActionListener(e->{controller.startOrRestart();board.repaint();});
         pauseButton.addActionListener(e->{controller.togglePause();board.repaint();});
         traceButton.addActionListener(e->{controller.inspector=!controller.inspector;board.repaint();});
@@ -37,12 +46,28 @@ public final class GameShell extends JPanel {
         bindMovement("S",KeyEvent.VK_S,1);bindMovement("DOWN",KeyEvent.VK_DOWN,1);
         bindMovement("A",KeyEvent.VK_A,2);bindMovement("LEFT",KeyEvent.VK_LEFT,2);
         bindMovement("W",KeyEvent.VK_W,3);bindMovement("UP",KeyEvent.VK_UP,3);
-        bindAction("P",()->controller.togglePause());bindAction("ESCAPE",()->controller.togglePause());
+        bindAction("P",()->controller.togglePause());bindAction("ESCAPE",()->{
+            if(controller.model.phase==GameModel.Phase.SELECT)controller.menu();else controller.togglePause();
+        });
+        bindAction("L",controller::list);
+        bindAction("SPACE",()->controller.model.systems.throwLure());
         bindAction("R",()->controller.startOrRestart());bindAction("ENTER",()->board.activatePrimary());
         bindAction("E",()->controller.interact());bindAction("M",()->toggleSound());
         bindAction("TAB",()->{controller.inspector=!controller.inspector;});
+        bindAction("F2",()->algorithm.setSelectedIndex(1-algorithm.getSelectedIndex()));
+        bindAction("F3",this::openLab);
+        bindAction("F4",()->motion.doClick(0));
+        for(int i=0;i<=5;i++){
+            int pin=i-1;
+            bindAction(Integer.toString(i),()->controller.choose(pin));
+        }
         setFocusTraversalKeysEnabled(false);board.setFocusTraversalKeysEnabled(false);
-        timer=new javax.swing.Timer(16,e->{controller.pulse(System.nanoTime());audio.update(controller.model,controller.muted);board.repaint();});timer.setCoalesce(true);
+        timer=new javax.swing.Timer(16,e->{
+            controller.pulse(System.nanoTime());audio.update(controller.model,controller.muted);
+            boolean show=controller.model.phase==GameModel.Phase.PAUSED;
+            if(toolbar.isVisible()!=show){toolbar.setVisible(show);revalidate();}
+            if(controller.model.phase!=GameModel.Phase.MENU)board.repaint();
+        });timer.setCoalesce(true);
     }
     private void bindAction(String key,Runnable action){
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key),key);
@@ -61,13 +86,15 @@ public final class GameShell extends JPanel {
         focusLost();board.repaint();
         if(labFrame!=null){labFrame.toFront();return;}
         SandboxApp lab=new SandboxApp();labFrame=new JFrame("Grid Escape - Algorithm Lab");
-        labFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);labFrame.setContentPane(lab);labFrame.setSize(1380,910);
+        labFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);labFrame.setContentPane(lab);
+        Rectangle bounds=GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        labFrame.setSize(Math.min(1380,bounds.width),Math.min(910,bounds.height));
         labFrame.setLocationRelativeTo(SwingUtilities.getWindowAncestor(this));labFrame.addWindowListener(new WindowAdapter(){
             public void windowClosed(WindowEvent e){lab.disposeSession();labFrame=null;}
         });labFrame.setVisible(true);
     }
     void toggleSound(){controller.muted=!controller.muted;soundButton.setText(controller.muted?"Sound off":"Sound on");}
     public void focusLost(){actionHeld.clear();controller.focusLost();}
-    public void activate(){audio.start();timer.start();}
+    public void activate(){board.requestFocusInWindow();audio.start();timer.start();}
     public void disposeSession(){timer.stop();audio.close();if(labFrame!=null)labFrame.dispose();}
 }

@@ -32,6 +32,7 @@ jobs:
       - name: Verify game and pathfinding
         run: |
           java -Djava.awt.headless=true -cp GridEscape.jar GameV2Tests
+          java -Djava.awt.headless=true -Xmx512m -cp GridEscape.jar CampaignTests
           java -Djava.awt.headless=true -cp GridEscape.jar ProjectTests
           java -Djava.awt.headless=true -cp GridEscape.jar SandboxApp --gui-test
       - name: Verify benchmark protocol and packaging

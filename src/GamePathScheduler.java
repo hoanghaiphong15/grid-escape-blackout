@@ -30,7 +30,7 @@ public final class GamePathScheduler {
                 var q=queue.remove();queued.remove(q.agentId());
                 if(!valid(model,q))continue;
                 active=q;activeStarted=System.nanoTime();
-                search=new Pathfinder.Search(model.grid,q.source(),q.goal(),q.algorithm(),q.agentId()==0);
+                search=new Pathfinder.Search(model.grid,q.source(),q.goal(),q.algorithm(),true);
             }
             if(!search.done())search.step(64,deadline);
             if(search.done()){

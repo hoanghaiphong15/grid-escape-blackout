@@ -1,0 +1,2 @@
+GUI SMOKE PASS: five presets, LIVE playback mouse edit 4->6->4, pause, comparison table/invalidation, both algorithms x 20/50/100 agents, reset and cleanup.
+This is a headless Swing integration test; native desktop mouse/window behavior has not been verified.

@@ -10,6 +10,10 @@ public final class LevelDefinition {
     final int[][] patrols;
     final int[] initiallyClosed;
     final long timeLimitMs;
+    final Mission stage;
+    final BitSet shadows=new BitSet();
+    final int[] cameras;
+    final int[][] beams;
     public record Terminal(String name,int cell,int[] gates){
         public Terminal {gates=gates.clone();}
         @Override public int[] gates(){return gates.clone();}
@@ -21,6 +25,15 @@ public final class LevelDefinition {
     }
     public LevelDefinition(String name,Grid grid,int spawn,int exit,int[] cores,int[] npcSpawns,
             int[] gates,long timeLimitMs,Terminal[] terminals,int[][] patrols,int[] initiallyClosed){
+        this(name,grid,spawn,exit,cores,npcSpawns,gates,timeLimitMs,terminals,patrols,initiallyClosed,
+             Mission.BLACKOUT,new int[0],new int[0],new int[0][]);
+    }
+    LevelDefinition(String name,Grid grid,int spawn,int exit,int[] cores,int[] npcSpawns,
+            int[] gates,long timeLimitMs,Terminal[] terminals,int[][] patrols,int[] initiallyClosed,
+            Mission stage,int[] shadows,int[] cameras,int[][] beams){
+        this.stage=stage;this.cameras=cameras.clone();
+        this.beams=Arrays.stream(beams).map(int[]::clone).toArray(int[][]::new);
+        for(int v:shadows)this.shadows.set(v);
         this.name=Objects.requireNonNull(name);this.terrain=grid.copy();this.spawn=spawn;this.exit=exit;
         this.cores=cores.clone();this.npcSpawns=npcSpawns.clone();this.gates=gates.clone();
         this.terminals=terminals.clone();this.patrols=Arrays.stream(patrols).map(int[]::clone).toArray(int[][]::new);
@@ -49,6 +62,9 @@ public final class LevelDefinition {
         Grid initial=terrain.copy();for(int v:initiallyClosed)initial.block(v);seen=reachable(initial,spawn);
         for(int v:combine(new int[]{exit},cores,npcSpawns))if(!seen[v])throw new IllegalArgumentException("Initial state soft-locks objectives");
         for(Terminal t:terminals)if(!seen[t.cell()])throw new IllegalArgumentException("Initial state blocks terminal");
+        for(int v:combine(cameras,shadows.stream().toArray()))if(!seen[v]||special.contains(v))
+            throw new IllegalArgumentException("Invalid sensor or shadow "+v);
+        for(int[] beam:beams)for(int v:beam)if(!seen[v]||special.contains(v))throw new IllegalArgumentException("Invalid beam "+v);
     }
     private static int[] combine(int[]...arrays){return Arrays.stream(arrays).flatMapToInt(Arrays::stream).toArray();}
     static boolean[] reachable(Grid g,int source) {

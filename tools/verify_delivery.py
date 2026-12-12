@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('archives', nargs='*', type=Path)
 args = parser.parse_args()
-archives = args.archives or [ROOT.parent / 'DSA_A09_Pathfinding_Package.zip', ROOT.parent / 'BLACKOUT_Playable_v0.2.zip']
+archives = args.archives or [ROOT.parent / 'DSA_A09_Pathfinding_Package.zip', ROOT.parent / 'BLACKOUT_Playable_v0.4.zip']
 def run(command, cwd):
     result = subprocess.run([str(v) for v in command], cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if result.returncode:
@@ -67,7 +67,10 @@ for archive_path in archives:
                 raise ValueError('Same-JDK runtime differs from fresh source build')
         targets = [rebuilt] if identical == len(names) else [root / 'GridEscape.jar', rebuilt]
         for target in targets:
-            for suite, extra in [('ProjectTests', []), ('SandboxApp', ['--gui-test']), ('GameV2Tests', [])]:
+            suites = [('ProjectTests', []), ('SandboxApp', ['--gui-test']), ('GameV2Tests', [])]
+            if 'CampaignTests.class' in names:
+                suites.append(('CampaignTests', []))
+            for suite, extra in suites:
                 output = run(['java', '-Djava.awt.headless=true', '-cp', target, suite, *extra], root)
                 if 'PASS' not in output:
                     raise ValueError('Missing test success marker: ' + suite)

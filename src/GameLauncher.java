@@ -15,9 +15,10 @@ public final class GameLauncher {
     }
     public static void main(String[] args)throws Exception{
         if(args.length>0&&args[0].equals("--lab")){SandboxApp.main(new String[0]);return;}
-        if(args.length==2&&(args[0].equals("--screenshot")||args[0].equals("--menu-screenshot"))){
+        if(args.length==2&&(args[0].equals("--screenshot")||args[0].equals("--menu-screenshot")||args[0].equals("--select-screenshot"))){
             SwingUtilities.invokeAndWait(()->{try{
-                GameShell shell=new GameShell(LevelLoader.loadDefault());
+                GameShell shell=args[0].equals("--screenshot")?new GameShell(LevelLoader.loadDefault()):new GameShell(new Campaign(null));
+                if(args[0].equals("--select-screenshot"))shell.controller.primary();
                 if(args[0].equals("--screenshot")){
                     shell.controller.startOrRestart();shell.controller.inspector=true;
                     shell.controller.model.tick(100,-1);
@@ -31,9 +32,12 @@ public final class GameLauncher {
         SwingUtilities.invokeLater(()->{
             try{
                 UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
-                GameShell shell=new GameShell(LevelLoader.loadDefault());JFrame frame=new JFrame("GRID ESCAPE: BLACKOUT - v0.2");
-                frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);frame.setContentPane(shell);frame.setSize(1280,880);
-                frame.setMinimumSize(new Dimension(1024,768));frame.setLocationRelativeTo(null);
+                GameShell shell=new GameShell(new Campaign(Path.of("save","campaign-v04.properties")));
+                JFrame frame=new JFrame("GRID ESCAPE: BLACKOUT - v0.4");
+                Rectangle screen=GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+                frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);frame.setContentPane(shell);
+                frame.setMinimumSize(new Dimension(Math.min(940,screen.width),Math.min(580,screen.height)));
+                frame.setSize(Math.min(1280,screen.width),Math.min(838,screen.height));frame.setLocationRelativeTo(null);
                 frame.addWindowFocusListener(new WindowAdapter(){public void windowLostFocus(WindowEvent e){shell.focusLost();shell.board.repaint();}});
                 frame.addWindowListener(new WindowAdapter(){public void windowClosed(WindowEvent e){shell.disposeSession();}});
                 frame.setVisible(true);shell.activate();

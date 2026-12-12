@@ -17,4 +17,4 @@ if ($jarTool) { $jarPath = $jarTool.Source } else {
 }
 & $jarPath --create --file 'GridEscape.jar' --main-class GameLauncher -C $gameClassesPath . -C resources .
 if ($LASTEXITCODE -ne 0) { throw 'Game packaging failed. Close the running game and try again.' }
-Write-Output 'BLACKOUT v0.2 build complete: GridEscape.jar (Java 17+)'
+Write-Output 'BLACKOUT v0.4 build complete: GridEscape.jar (Java 17+)'

@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = (
-    'README.md', 'PLAY_GAME.md', 'ASSET_CREDITS.md', 'CHANGELOG_V0_2.md',
+    'README.md', 'PLAY_GAME.md', 'ASSET_CREDITS.md', 'CHANGELOG_V0_2.md', 'CHANGELOG_V0_3.md', 'CHANGELOG_V0_4.md',
     'HUONG_DAN_DEMO_VA_BAO_VE.md', 'REQUIREMENTS.md', 'GridEscape.jar',
     'PathfindingSandbox.jar', 'build-game.ps1', 'build.ps1', 'run-game.cmd',
     'run-game.ps1', 'run.cmd', 'run.ps1', 'verify-game.ps1', 'verify.ps1',
@@ -22,7 +22,7 @@ DIRECTORIES = {
 
 def collect(playable=False, root=ROOT):
     root = Path(root).resolve()
-    names = ROOT_FILES if not playable else ('GridEscape.jar', 'run-game.cmd', 'run-game.ps1', 'build-game.ps1', 'verify-game.ps1', 'PLAY_GAME.md', 'ASSET_CREDITS.md', 'CHANGELOG_V0_2.md')
+    names = ROOT_FILES if not playable else ('GridEscape.jar', 'run-game.cmd', 'run-game.ps1', 'build-game.ps1', 'verify-game.ps1', 'PLAY_GAME.md', 'ASSET_CREDITS.md', 'CHANGELOG_V0_4.md')
     selected = {}
     for name in names:
         p = root / name
@@ -55,7 +55,7 @@ def package(playable=False, root=ROOT, destination=None):
     root = Path(root).resolve()
     files = collect(playable, root)
     manifest = {name: hashlib.sha256(p.read_bytes()).hexdigest() for name, p in files.items()}
-    dest = Path(destination) if destination else root.parent / ('BLACKOUT_Playable_v0.2.zip' if playable else 'DSA_A09_Pathfinding_Package.zip')
+    dest = Path(destination) if destination else root.parent / ('BLACKOUT_Playable_v0.4.zip' if playable else 'DSA_A09_Pathfinding_Package.zip')
     prefix = 'BLACKOUT' if playable else root.name
     temporary = dest.with_suffix(dest.suffix + '.tmp')
     with zipfile.ZipFile(temporary, 'w', zipfile.ZIP_DEFLATED) as archive:

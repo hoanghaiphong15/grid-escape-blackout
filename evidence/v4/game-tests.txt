@@ -1,0 +1,22 @@
+TIMING cost=1 intended=120ms observed=120ms
+TIMING cost=4 intended=480ms observed=480ms
+TIMING cost=9 intended=1080ms observed=1080ms
+CONTINUOUS 10 tiles cost=1 observed=1200ms
+CONTINUOUS 10 tiles cost=4 observed=4800ms
+PASS timing, movement, score, win/loss, input buffer, pause and restart
+PASS remote rejection, atomic circuit rollback, reserved gate, cooldown, score, relay exit lock and connectivity
+PASS cone, wall/corner occlusion, LOS symmetry, suspicion, chase, last-seen search and return
+PASS result ownership, revision/algorithm/run changes, queue replacement, capture and relay persistence
+LIVE ASTAR A guard 02 route 26 -> 7 verified against accepted patrol plan
+MISSION ASTAR WON cores=3 relays=2 hacks=2 detections=1 lives=3 elapsed=8320ms
+LIVE DIJKSTRA A guard 02 route 26 -> 7 verified against accepted patrol plan
+MISSION DIJKSTRA WON cores=3 relays=2 hacks=2 detections=1 lives=3 elapsed=8560ms
+PASS 10-minute accelerated simulation, random controls/hacks, AI and restarts=26
+PASS Swing start click, keyboard actions including E, repeat latch, algorithm, sound/motion toggles, resize, restart and cleanup
+SWITCH ASTAR A guard=2 cost=26 -> 7
+SWITCH ASTAR B guard=1 cost=7 -> 19
+SWITCH DIJKSTRA A guard=2 cost=26 -> 7
+SWITCH DIJKSTRA B guard=1 cost=7 -> 19
+PASS eight circuit transitions, occupancy feedback, trace ownership, sound, glimpses and Ghost rules
+ALL SECTOR 07 REGRESSION CHECKS PASSED: 258498
+Simulation/input-action tests are not native physical keyboard or audio-device verification.

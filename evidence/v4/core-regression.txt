@@ -1,0 +1,8 @@
+A09 correctness suite | Java 21.0.8
+PASS catalog detour, block/unblock
+PASS weighted detour, no path, source=goal, blocked source, singleton
+PASS 300 seeded random grids against independent Bellman-Ford
+PASS 100 consecutive obstacle/terrain changes
+PASS resumable search, 100-agent FIFO batch, soft budgets, stale-state rejection
+PASS ASCII import/export and malformed-input rejection
+ALL CHECKS PASSED: 4844 assertions (frame count can vary with host load)

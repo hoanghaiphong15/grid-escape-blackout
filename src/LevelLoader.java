@@ -9,8 +9,12 @@ public final class LevelLoader {
         if(in==null)throw new IOException("Missing bundled level resource: "+name);return in;
     }
     public static LevelDefinition loadDefault()throws IOException {
-        try(InputStream in=resource("/levels/level01.properties");
-            BufferedReader reader=new BufferedReader(new InputStreamReader(resource("/levels/level01.txt"),StandardCharsets.UTF_8))) {
+        return load(Mission.BLACKOUT);
+    }
+    static LevelDefinition load(Mission stage)throws IOException {
+        String base="/levels/"+stage.file;
+        try(InputStream in=resource(base+".properties");
+            BufferedReader reader=new BufferedReader(new InputStreamReader(resource(base+".txt"),StandardCharsets.UTF_8))) {
             Properties p=new Properties();p.load(new InputStreamReader(in,StandardCharsets.UTF_8));
             if(!"1".equals(p.getProperty("schemaVersion")))throw new IOException("Unsupported level schema");
             List<String> lines=reader.lines().toList();
@@ -31,9 +35,12 @@ public final class LevelLoader {
                 cell(g,p.getProperty("terminal."+i+".cell")),cells(g,p.getProperty("terminal."+i+".gates")));
             int[][] patrols=new int[npcs.length][];
             for(int i=0;i<npcs.length;i++)patrols[i]=p.containsKey("patrol."+i)?cells(g,p.getProperty("patrol."+i)):new int[]{npcs[i]};
+            List<int[]> beams=new ArrayList<>();
+            for(String line:p.getProperty("beams","").split("[|]"))if(!line.isBlank())beams.add(cells(g,line));
             return new LevelDefinition(p.getProperty("name","Blackout"),g,cell(g,p.getProperty("spawn")),
                 cell(g,p.getProperty("exit")),cells(g,p.getProperty("cores")),cells(g,p.getProperty("npcSpawns")),
-                cells(g,p.getProperty("gates")),Long.parseLong(p.getProperty("timeLimitMs","180000")),terminals,patrols,cells(g,p.getProperty("initiallyClosed")));
+                cells(g,p.getProperty("gates")),Long.parseLong(p.getProperty("timeLimitMs","180000")),terminals,patrols,cells(g,p.getProperty("initiallyClosed")),
+                stage,cells(g,p.getProperty("shadows")),cells(g,p.getProperty("cameras")),beams.toArray(int[][]::new));
         }catch(IllegalArgumentException e){throw new IOException("Invalid level: "+e.getMessage(),e);}
     }
     private static int cell(Grid g,String text){

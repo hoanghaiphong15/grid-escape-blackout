@@ -1,4 +1,4 @@
-"""Build the source-rebuildable BLACKOUT v0.2 playable ZIP."""
+"""Build the source-rebuildable BLACKOUT v0.4 playable ZIP."""
 from package_common import package
 
 if __name__ == '__main__':

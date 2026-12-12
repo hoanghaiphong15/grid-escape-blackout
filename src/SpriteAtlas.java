@@ -42,6 +42,14 @@ public final class SpriteAtlas {
         if(dir==3){g.fillRect(7,4,6,2);g.setColor(shade);g.fillRect(6,7,8,2);}
         else{int vx=dir==0?9:dir==2?5:6;g.fillRect(vx,6,dir==1?8:6,3);g.setColor(new Color(207,255,245));g.fillRect(vx+1,6,dir==1?6:4,1);}
         g.setColor(ink);g.fillRect(8,18,4,2);g.setColor(light);g.fillRect(9,12,2,2);
+        if(player){
+            g.setColor(new Color(255,97,79));g.fillRect(5,10,10,2);
+            int edge=dir==2?14:3;
+            g.fillRect(edge,11,3,3);
+            g.setColor(new Color(182,45,65));g.fillRect(edge+(dir==2?1:-1),13,2,3+frame);
+        }else{
+            g.setColor(new Color(255,218,132));g.fillRect(dir==0?13:dir==2?5:8,dir==3?3:6,dir==1||dir==3?4:2,2);
+        }
         g.dispose();return b;
     }
     public static BufferedImage actor(boolean player,int direction,int frame){return actors[player?0:1][Math.floorMod(direction,4)][Math.floorMod(frame,2)];}

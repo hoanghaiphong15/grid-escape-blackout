@@ -149,7 +149,8 @@ public final class GameV2Tests {
             Objective[] objectives={new Objective(level.terminals[0].cell(),0,-1),new Objective(level.cores[2],-1,2),
                 new Objective(level.cores[1],-1,1),new Objective(level.terminals[1].cell(),1,-1),new Objective(level.cores[0],-1,0),new Objective(level.exit,-1,-1)};
             StringBuilder replay=new StringBuilder("tick,player_cell,cores,relays,hacks,health,revision,guard0,guard1,guard2\n");
-            boolean capturedHack=false,capturedAlert=false;
+            boolean capturedHack=false,capturedAlert=false,capturedB=false,capturedExit=false;
+            boolean rerouted=false;
             for(int tick=0;tick<9000&&c.model.phase==GameModel.Phase.RUNNING;tick++){
                 var m=c.model;var objective=objectives[index];
                 if((objective.terminal>=0&&m.terminalsUsed.get(objective.terminal))||(objective.core>=0&&m.collected.get(objective.core))){index++;objective=objectives[index];}
@@ -174,14 +175,29 @@ public final class GameV2Tests {
                 replay.append(tick).append(',').append(m.player.cell).append(',').append(m.coreCount()).append(',').append(m.terminalsUsed.cardinality()).append(',')
                     .append(m.hacks).append(',').append(m.health).append(',').append(m.grid.version());
                 for(var enemy:m.enemies)replay.append(',').append(enemy.brain);replay.append('\n');
-                if(algorithm==Pathfinder.Algorithm.ASTAR&&captureDirectory!=null){
-                    if(m.hacks>0&&!capturedHack){capture(c,"first-hack.png");capturedHack=true;}
-                    if(m.detections>0&&!capturedAlert){capture(c,"first-detection.png");capturedAlert=true;}
+                var change=c.lastSwitch();
+                if(!rerouted&&change!=null&&change.agent()==1&&change.before().cost()==26&&change.after().cost()==7){
+                    var actual=m.enemies.get(change.agent());
+                    if(actual.plannedRevision==m.grid.version()&&Arrays.equals(actual.path,change.after().path())){
+                        rerouted=true;
+                        System.out.println("LIVE "+algorithm+" A guard 02 route 26 -> 7 verified against accepted patrol plan");
+                    }
+                }
+                if(captureDirectory!=null){
+                    if(algorithm==Pathfinder.Algorithm.ASTAR){
+                        if(rerouted&&!capturedHack){
+                            capture(c,"first-hack.png");c.inspector=true;capture(c,"relay-a.png");c.inspector=false;capturedHack=true;
+                        }
+                        if(!capturedB&&m.terminalsUsed.get(1)){capture(c,"relay-b.png");capturedB=true;}
+                        if(!capturedExit&&m.exitOpen()){capture(c,"exit-open.png");capturedExit=true;}
+                    }
+                    if(m.detections>0&&!capturedAlert){capture(c,"detection-"+algorithm+".png");capturedAlert=true;}
                 }
             }
             var m=c.model;
             System.out.println("MISSION "+algorithm+" "+m.phase+" cores="+m.coreCount()+" relays="+m.terminalsUsed.cardinality()+" hacks="+m.hacks+" detections="+m.detections+" lives="+m.health+" elapsed="+(level.timeLimitMs-m.remainingMs)+"ms");
             check(m.phase==GameModel.Phase.WON,"Full playable mission must be winnable: "+algorithm);
+            check(rerouted,"Actual patrol changes after A from normal spawn and inputs");
             check(m.hacks>=2&&m.gateChanges>=4&&m.coreCount()==3,"Mission exercises real hacking and objectives");
             if(captureDirectory!=null){try{Files.writeString(captureDirectory.resolve("mission-"+algorithm+".csv"),replay);}catch(IOException e){throw new UncheckedIOException(e);}
                 if(algorithm==Pathfinder.Algorithm.ASTAR)capture(c,"mission-complete.png");}
@@ -235,7 +251,8 @@ public final class GameV2Tests {
         if(args.length==1){captureDirectory=Path.of(args[0]);Files.createDirectories(captureDirectory);}
         var level=LevelLoader.loadDefault();check(level.terminals.length==2&&level.npcSpawns.length==3,"Bundled mission loads");
         timingAndRules();circuits();perception();ownership();fullMission(level);soak(level);swing();
-        System.out.println("ALL V2 GAME CHECKS PASSED: "+checks);
+        GameV3Tests.run(level);
+        System.out.println("ALL SECTOR 07 REGRESSION CHECKS PASSED: "+checks);
         System.out.println("Simulation/input-action tests are not native physical keyboard or audio-device verification.");
     }
 }

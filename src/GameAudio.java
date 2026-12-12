@@ -11,7 +11,7 @@ public final class GameAudio implements AutoCloseable {
     private long run=-1,event=-1;
     private volatile boolean ready,closed;
     public void start(){worker.execute(()->{
-        for(String name:new String[]{"core","hack","alert","hit","win"}){
+        for(String name:new String[]{"core","hack","alert","hit","win","warning","unlock","busy","lure","lockdown"}){
             if(closed)return;
             try(InputStream raw=GameAudio.class.getResourceAsStream("/audio/"+name+".wav")){
                 if(raw==null)continue;
@@ -25,7 +25,12 @@ public final class GameAudio implements AutoCloseable {
         if(run!=model.runId){run=model.runId;event=model.eventSequence;return;}
         if(event==model.eventSequence)return;event=model.eventSequence;
         if(muted||!ready||closed)return;
-        String name=switch(model.event){case CORE->"core";case HACK->"hack";case DETECTED->"alert";case HIT,LOSE->"hit";case WIN->"win";default->null;};
+        String name=switch(model.event){
+            case CORE->"core";case HACK->"hack";case DETECTED->"alert";case HIT,LOSE->"hit";
+            case WIN->"win";case WARNING->"warning";case LURE->"lure";
+            case EXIT->model.level.stage==Mission.FINAL?"lockdown":"unlock";
+            case BLOCKED->"busy";default->null;
+        };
         if(name==null)return;worker.execute(()->{Clip clip=clips.get(name);if(clip!=null){clip.stop();clip.setFramePosition(0);clip.start();}});
     }
     public void close(){if(closed)return;closed=true;worker.getQueue().clear();worker.execute(()->{for(Clip clip:clips.values()){clip.stop();clip.close();}clips.clear();});worker.shutdown();}

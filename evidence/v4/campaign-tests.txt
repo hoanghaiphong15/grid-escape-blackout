@@ -1,0 +1,12 @@
+PASS all gate combinations, shade, lure, laser penalty, camera delay, radio and timed shutdown
+PASS ASTAR TRAINING delay=0ms WON 4580ms lives=3 stars=3 alarms=0
+PASS ASTAR BLACKOUT delay=0ms WON 8320ms lives=3 stars=2 alarms=0
+PASS ASTAR WAREHOUSE delay=200ms WON 11400ms lives=3 stars=3 alarms=0
+PASS ASTAR SECURITY delay=0ms WON 14340ms lives=2 stars=1 alarms=2
+PASS ASTAR FINAL delay=0ms WON 24360ms lives=1 stars=1 alarms=1
+PASS DIJKSTRA TRAINING delay=0ms WON 4580ms lives=3 stars=3 alarms=0
+PASS DIJKSTRA BLACKOUT delay=0ms WON 8560ms lives=3 stars=2 alarms=0
+PASS DIJKSTRA WAREHOUSE delay=600ms WON 12880ms lives=3 stars=3 alarms=0
+PASS DIJKSTRA SECURITY delay=0ms WON 14340ms lives=2 stars=1 alarms=2
+PASS DIJKSTRA FINAL delay=0ms WON 16240ms lives=2 stars=1 alarms=2
+PASS 5 missions x 2 planners, progression, stars, records, save reload and damaged file
