@@ -15,7 +15,7 @@ public final class GamePanel extends JPanel {
     private SectorView scene;
     private LevelDefinition sceneLevel;
     private final StageSelect picker=new StageSelect();
-    private final Rectangle listArea=new Rectangle();
+    private final Rectangle listArea=new Rectangle(),demoArea=new Rectangle();
     private final BufferedImage skyline=SectorArt.skyline();
     private Point pointer=new Point(-1,-1);
     Runnable lab=()->{};
@@ -24,14 +24,15 @@ public final class GamePanel extends JPanel {
         setBackground(BG);setPreferredSize(new Dimension(1280,800));setFocusable(true);
         addMouseListener(new MouseAdapter(){public void mousePressed(MouseEvent e){
             if(controller.model.phase==GameModel.Phase.SELECT&&picker.pick(controller.campaign,e.getPoint())){repaint();return;}
-            if(listArea.contains(e.getPoint())){controller.list();repaint();}
+            if(demoArea.contains(e.getPoint())){controller.switchDemo(0);repaint();}
+            else if(listArea.contains(e.getPoint())){controller.list();repaint();}
             else if(primary.contains(e.getPoint()))activatePrimary();
             else if(labArea.contains(e.getPoint()))lab.run();
             else if(pauseArea.contains(e.getPoint()))controller.togglePause();
         }});
         addMouseMotionListener(new MouseMotionAdapter(){public void mouseMoved(MouseEvent e){
             pointer=e.getPoint();
-            boolean hover=primary.contains(pointer)||labArea.contains(pointer)||pauseArea.contains(pointer)||listArea.contains(pointer)
+            boolean hover=demoArea.contains(pointer)||primary.contains(pointer)||labArea.contains(pointer)||pauseArea.contains(pointer)||listArea.contains(pointer)
                 ||controller.model.phase==GameModel.Phase.SELECT&&picker.row(pointer)>=0;
             setCursor(Cursor.getPredefinedCursor(hover?Cursor.HAND_CURSOR:Cursor.DEFAULT_CURSOR));repaint();
         }});
@@ -65,7 +66,7 @@ public final class GamePanel extends JPanel {
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
             int w=getWidth(),h=getHeight();
             primary.setBounds(0,0,0,0);pauseArea.setBounds(0,0,0,0);labArea.setBounds(0,0,0,0);
-            listArea.setBounds(0,0,0,0);
+            listArea.setBounds(0,0,0,0);demoArea.setBounds(0,0,0,0);
             GameModel m=controller.model;
             if(m.phase==GameModel.Phase.MENU){menu(g,w,h);return;}
             if(m.phase==GameModel.Phase.SELECT){
@@ -92,7 +93,7 @@ public final class GamePanel extends JPanel {
         int sw=Math.max(w,(int)(1.6*h)),sh=(int)(sw/1.6);
         g.drawImage(skyline,(w-sw)/2,(h-sh)/2,sw,sh,null);
         double scale=Math.min(w/1280.0,h/800.0);
-        int x=(int)(w*.075),y=(int)(h*.43);
+        int x=(int)(w*.075),y=Math.min((int)(h*.43),h-280);
         g.setPaint(new GradientPaint(0,0,new Color(4,12,26,223),(int)(w*.58),0,new Color(3,10,24,0)));
         g.fillRect(0,0,w,h);
         int size=(int)(101*scale);
@@ -111,10 +112,16 @@ public final class GamePanel extends JPanel {
             "CAMPAIGN    /    "+campaign.cleared()+" OF 5 CLEAR    /    "+campaign.total()+" STARS",x,y+70,Math.max(12,sub-5),MUTED);
         primary.setBounds(x,y+96,(int)(scale*340),Math.max(42,(int)(scale*57)));
         button(g,campaign==null?"START MISSION":"MISSIONS","ENTER");
-        labArea.setBounds(x,y+primary.height+112,primary.width,33);
+        if(campaign!=null){
+            demoArea.setBounds(x,y+primary.height+105,primary.width,36);
+            box(g,x,demoArea.y,primary.width,36,demoArea.contains(pointer)?GOLD:new Color(0x233343));
+            g.setColor(GOLD);g.fillRect(x,demoArea.y,4,36);
+            mono(g,"F5   RELAY DEMO   >",x+13,demoArea.y+23,13,demoArea.contains(pointer)?BG:GOLD);
+        }
+        labArea.setBounds(x,y+primary.height+144,primary.width,29);
         mono(g,"F3    ALGORITHM LAB    >",x+2,labArea.y+22,13,labArea.contains(pointer)?TEXT:CYAN);
         mono(g,"WASD   move      E   hack      TAB   routes      P   pause",x,h-42,12,TEXT);
-        mono(g,"BLACKOUT   /   0.4",w-196,h-42,12,MUTED);
+        mono(g,"BLACKOUT   /   0.5",w-196,h-42,12,MUTED);
     }
     private void button(Graphics2D g,String title,String shortcut){
         int x=primary.x,y=primary.y,w=primary.width,h=primary.height;
@@ -176,6 +183,20 @@ public final class GamePanel extends JPanel {
     }
     private void footer(Graphics2D g,GameModel m,int w,int h){
         g.setColor(BG);g.fillRect(0,h-66,w,66);
+        if(controller.demo!=GameController.Demo.OFF&&m.phase==GameModel.Phase.RUNNING){
+            mono(g,"DEMO   /   "+(controller.demoRelay==0?"A":"B"),20,h-40,13,GOLD);
+            mono(g,"NO SAVE",20,h-18,11,MUTED);
+            String cue=switch(controller.demo){
+                case READY -> "E    Switch relay and compare patrol routes";
+                case SWITCHING -> "Rerouting patrols ...";
+                case REVIEW -> "ENTER    Play from here     /     R    Replay";
+                default -> feedback(m);
+            };
+            center(g,cue,w/2,h-39,w<1050?12:15,CYAN);
+            center(g,"F5   Relay A     F6   Relay B     F2   Planner     L   Menu",w/2,h-16,12,MUTED);
+            mono(g,"TAB   Trace",w-122,h-37,12,TEXT);
+            return;
+        }
         mono(g,"OBJECTIVE",24,h-42,11,MUTED);
         text(g,m.objective(),24,h-19,15,m.exitOpen()?GREEN:TEXT);
         String s=feedback(m);
@@ -200,13 +221,21 @@ public final class GamePanel extends JPanel {
         box(g,x,y,w,h,PANEL);
         int agent=controller.selected();if(agent<0)return;
         var e=m.enemies.get(agent);var p=controller.lastSwitch();
-        int xx=x+14,dy=Math.min(25,(h-48)/16),r=y+26;
+        int xx=x+14,dy=Math.min(25,(h-88)/16),r=y+26;
         mono(g,"GUARD "+id(agent)+"   /   "+(controller.pinned<0?"AUTO":"LIVE"),xx,r,14,CYAN);
         text(g,e.brain.toString(),xx,r+=dy,16,TEXT);
         mono(g,m.algorithm==Pathfinder.Algorithm.ASTAR?"A*":"Dijkstra",xx,r+=dy,13,MUTED);
         mono(g,"Target   "+pos(m,e.desiredGoal),xx,r+=dy,12,MUTED);
         mono(g,"Seen at  "+pos(m,e.lastSeen),xx,r+=dy,12,MUTED);
-        mono(g,"Map      "+m.grid.version(),xx,r+=dy,12,MUTED);
+        String intent=switch(e.brain){
+            case SEARCH -> "Scan open corridors";
+            case INVESTIGATE -> e.radio?"Follow radio call":e.heardDoor?"Inspect sound":"Check glimpse";
+            case PATROL -> "Follow waypoint";
+            case RETURN -> "Rejoin patrol";
+            case CHASE -> "Track last sighting";
+            case SUSPICIOUS -> "Confirm sighting";
+        };
+        mono(g,intent,xx,r+=dy,12,GOLD);
         r+=dy;
         if(p!=null&&controller.pinned<0){
             mono(g,"RELAY "+(char)('A'+controller.comparison.relay)+"   /   SNAPSHOT",xx,r+=dy,13,GOLD);
@@ -214,7 +243,22 @@ public final class GamePanel extends JPanel {
             mono(g,"- -  Before   "+p.before().cost(),xx,r+=dy,14,GOLD);
             mono(g,"━━   After    "+p.after().cost(),xx,r+=dy,14,CYAN);
             mono(g,"Expanded "+p.before().expanded()+" > "+p.after().expanded(),xx,r+=dy,12,MUTED);
-            mono(g,"Map "+controller.comparison.oldRevision()+" > "+m.grid.version(),xx,r+=dy,12,MUTED);
+            int bar=Math.max(20,dy*2-6);
+            box(g,xx,r+10,w-28,bar,new Color(0x18384a));
+            center(g,"CHANGE   "+(p.delta()>0?"+":"")+p.delta(),x+w/2,r+bar/2+16,17,p.delta()>0?GOLD:CYAN);
+            if(r+bar+124<y+h-78){
+                int top=r+bar+42;
+                mono(g,"ROUTE COST",xx,top,11,MUTED);
+                long max=Math.max(1,Math.max(p.before().cost(),p.after().cost()));
+                for(int i=0;i<2;i++){
+                    long cost=i==0?p.before().cost():p.after().cost();
+                    int ay=top+13+i*25;
+                    box(g,xx,ay,w-72,10,new Color(0x25394d));
+                    box(g,xx,ay,(int)((w-72)*cost/max),10,i==0?GOLD:CYAN);
+                    mono(g,""+cost,x+w-45,ay+10,12,TEXT);
+                }
+                mono(g,p.delta()<0?"SHORTCUT OPEN":p.delta()==0?"EQUAL COST":"DETOUR REQUIRED",xx,top+76,12,p.delta()<0?CYAN:GOLD);
+            }
         }else{
             mono(g,"LIVE PLAN",xx,r+=dy,13,GOLD);
             if(e.trace!=null){
@@ -224,6 +268,14 @@ public final class GamePanel extends JPanel {
             }
             if(controller.comparison!=null&&controller.pinned<0)
                 mono(g,controller.comparison.done()?"No changed route":"Comparing...",xx,r+=dy,12,GOLD);
+        }
+        if(controller.demo!=GameController.Demo.OFF){
+            if(h>650&&m.enemies.size()>2&&m.enemies.get(2).heardDoor)
+                mono(g,"03   Motor heard",xx,y+h-96,12,VIOLET);
+            mono(g,"R    Replay demo",xx,y+h-66,12,TEXT);
+            mono(g,"L    Exit to menu",xx,y+h-45,12,TEXT);
+            mono(g,"F3   Algorithm Lab",xx,y+h-24,12,MUTED);
+            return;
         }
         mono(g,"1 to "+m.enemies.size()+"    Live guard",xx,y+h-66,12,TEXT);
         mono(g,"0    Last switch",xx,y+h-45,12,TEXT);
@@ -253,8 +305,8 @@ public final class GamePanel extends JPanel {
         if(win)StageSelect.stars(g,x+353,y+77,m.stars(),17);
         if(controller.campaign!=null){
             listArea.setBounds(x+28,y+222,452,30);
-            mono(g,controller.campaign.saveError?"SAVE FAILED   /   L  Missions":"L   Mission list      R   Restart",x+32,y+243,12,controller.campaign.saveError?RED:CYAN);
+            mono(g,controller.demo!=GameController.Demo.OFF?"L   Exit demo      R   Replay":controller.campaign.saveError?"SAVE FAILED   /   L  Missions":"L   Mission list      R   Restart",x+32,y+243,12,controller.campaign.saveError?RED:CYAN);
         }
-        primary.setBounds(x+32,y+258,444,60);button(g,pause?"RESUME":win?(controller.campaign==null?"PLAY AGAIN":last?"MISSION LIST":"NEXT MISSION"):"RETRY MISSION",pause?"P":"ENTER");
+        primary.setBounds(x+32,y+258,444,60);button(g,pause?"RESUME":win?(controller.campaign==null||controller.demo!=GameController.Demo.OFF?"PLAY AGAIN":last?"MISSION LIST":"NEXT MISSION"):"RETRY MISSION",pause?"P":"ENTER");
     }
 }

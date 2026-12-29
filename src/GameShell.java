@@ -50,6 +50,11 @@ public final class GameShell extends JPanel {
             if(controller.model.phase==GameModel.Phase.SELECT)controller.menu();else controller.togglePause();
         });
         bindAction("L",controller::list);
+        bindAction("F5",()->{
+            if(controller.demo!=GameController.Demo.OFF||controller.model.phase==GameModel.Phase.MENU
+                    ||controller.model.phase==GameModel.Phase.SELECT)controller.switchDemo(0);
+        });
+        bindAction("F6",()->{if(controller.demo!=GameController.Demo.OFF)controller.switchDemo(1);});
         bindAction("SPACE",()->controller.model.systems.throwLure());
         bindAction("R",()->controller.startOrRestart());bindAction("ENTER",()->board.activatePrimary());
         bindAction("E",()->controller.interact());bindAction("M",()->toggleSound());

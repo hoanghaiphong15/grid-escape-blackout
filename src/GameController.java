@@ -16,6 +16,47 @@ public final class GameController {
     private final double[] pulseSamples=new double[3600];
     private int sampleCount,sampleIndex;
     boolean inspector;
+    enum Demo { OFF, READY, SWITCHING, REVIEW, LIVE }
+    Demo demo=Demo.OFF;
+    long effectMs;
+    private void showcase(int relay){
+        effectMs=0;
+        if(campaign==null)return;
+        level=campaign.level(Mission.BLACKOUT.ordinal());
+        resetRun();
+        demo=Demo.READY;
+        inspector=true;
+        model.player.cell=relay==0?model.grid.id(5,2):model.grid.id(17,14);
+        model.player.clearMove();
+        pinned=1-relay;
+        model.tick(STEP_MS,-1);
+        plan();
+    }
+    void freePlay(){
+        if(demo!=Demo.REVIEW||model.phase!=GameModel.Phase.RUNNING)return;
+        demo=Demo.LIVE;
+        model.hackReadyAt=model.simulationMs+Math.max(0,GameModel.HACK_COOLDOWN_MS-effectMs);
+        inspector=false;
+        clearTiming();
+    }
+    void leaveDemo(){
+        demo=Demo.OFF;
+        level=campaign.level(campaign.selected);
+        resetRun();
+        inspector=false;
+        menu();
+    }
+    int demoRelay;
+    void switchDemo(int relay){
+        demoRelay=relay;
+        showcase(relay);
+    }
+    private void plan(){
+        for(var q:model.requests())scheduler.enqueue(q);
+        scheduler.advance(model,4);
+        if(comparison!=null&&!comparison.valid(model))comparison=null;
+        if(comparison!=null&&scheduler.pending()==0&&!comparison.done())comparison.advance(model);
+    }
     GateTrace comparison;
     int pinned=-1;
     GateTrace.Pair lastSwitch(){
@@ -41,6 +82,7 @@ public final class GameController {
         level=campaign.level(campaign.selected);model=new GameModel(level,runSequence);
     }
     void list(){
+        if(demo!=Demo.OFF){leaveDemo();return;}
         if(campaign==null||model.phase==GameModel.Phase.RUNNING)return;
         if(model.phase!=GameModel.Phase.MENU&&model.phase!=GameModel.Phase.SELECT)
             campaign.selected=model.level.stage.ordinal();
@@ -52,6 +94,12 @@ public final class GameController {
         resetRun();
     }
     void primary(){
+        if(demo!=Demo.OFF&&model.phase!=GameModel.Phase.PAUSED){
+            if(model.phase!=GameModel.Phase.RUNNING)switchDemo(demoRelay);
+            else if(demo==Demo.READY)interact();
+            else freePlay();
+            return;
+        }
         if(model.phase==GameModel.Phase.PAUSED){togglePause();return;}
         if(model.phase==GameModel.Phase.RUNNING)return;
         if(campaign!=null){
@@ -73,6 +121,7 @@ public final class GameController {
         }
     }
     public void startOrRestart(){
+        if(demo!=Demo.OFF){switchDemo(demoRelay);return;}
         if(campaign!=null&&(model.phase==GameModel.Phase.SELECT||model.phase==GameModel.Phase.MENU))return;
         resetRun();
     }
@@ -89,12 +138,26 @@ public final class GameController {
     public void focusLost(){model.pause();clearTiming();}
     public void changeAlgorithm(Pathfinder.Algorithm a){
         if(model.algorithm==a)return;
-        model.changeAlgorithm(a);scheduler.clear();comparison=null;pinned=-1;
+        model.changeAlgorithm(a);
+        if(demo==Demo.READY||demo==Demo.REVIEW||demo==Demo.SWITCHING){
+            boolean paused=model.phase==GameModel.Phase.PAUSED;
+            switchDemo(demoRelay);
+            if(paused)model.pause();
+            return;
+        }scheduler.clear();comparison=null;pinned=-1;
     }
     private void clearTiming(){held.clear();bufferedDirection=-1;interactRequested=false;lastNanos=-1;timeRemainderNanos=0;accumulatorMs=0;}
-    public void interact(){if(model.phase==GameModel.Phase.RUNNING)interactRequested=true;}
+    public void interact(){if(model.phase!=GameModel.Phase.RUNNING)return;
+        if(demo==Demo.READY){
+            useRelay();
+            if(comparison!=null){
+                demo=Demo.SWITCHING;inspector=true;
+                for(var e:model.enemies)model.updateBrain(e,0);
+            }
+        }else if(demo!=Demo.REVIEW&&demo!=Demo.SWITCHING)interactRequested=true;}
     public double renderAdvanceMs(){return model.phase==GameModel.Phase.RUNNING?accumulatorMs:0;}
     public void press(int key,int direction){
+        if(demo!=Demo.OFF&&demo!=Demo.LIVE)return;
         if(model.phase==GameModel.Phase.SELECT){
             if(!held.containsKey(key))campaign.selected=Math.floorMod(campaign.selected+(direction<2?1:-1),Campaign.COUNT);
             held.put(key,direction);return;
@@ -109,6 +172,14 @@ public final class GameController {
         if(lastNanos<0){lastNanos=nowNanos;return;}
         long elapsed=Math.max(0,nowNanos-lastNanos);lastNanos=nowNanos;
         if(model.phase!=GameModel.Phase.RUNNING)return;
+        if(demo==Demo.READY||demo==Demo.REVIEW||demo==Demo.SWITCHING){
+            plan();
+            if(demo==Demo.SWITCHING){
+                effectMs+=Math.min(50,elapsed/1_000_000);
+                if(comparison.done()&&effectMs>=1100)demo=Demo.REVIEW;
+            }
+            return;
+        }
         long elapsedWithRemainder=elapsed+timeRemainderNanos;
         long millis=elapsedWithRemainder/1_000_000;timeRemainderNanos=elapsedWithRemainder%1_000_000;
         model.elapseActiveTime(millis);accumulatorMs+=millis;
@@ -122,12 +193,9 @@ public final class GameController {
             accumulatorMs-=STEP_MS;steps++;
         }
         if(accumulatorMs>=STEP_MS){long dropped=accumulatorMs-accumulatorMs%STEP_MS;droppedSimulationMs+=dropped;accumulatorMs%=STEP_MS;}
-        if(model.phase==GameModel.Phase.WON&&campaign!=null)campaign.finish(model);
+        if(model.phase==GameModel.Phase.WON&&campaign!=null&&demo==Demo.OFF)campaign.finish(model);
         if(model.phase==GameModel.Phase.RUNNING){
-            for(var q:model.requests())scheduler.enqueue(q);
-            scheduler.advance(model,4);
-            if(comparison!=null&&!comparison.valid(model))comparison=null;
-            if(comparison!=null&&scheduler.pending()==0&&!comparison.done())comparison.advance(model);
+            plan();
         }
         lastPulseMs=(System.nanoTime()-started)/1e6;pulseSamples[sampleIndex++%pulseSamples.length]=lastPulseMs;
         sampleCount=Math.min(sampleCount+1,pulseSamples.length);pulses++;

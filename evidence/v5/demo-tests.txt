@@ -1,0 +1,5 @@
+PASS ASTAR relay 0 cost 26 -> 7
+PASS ASTAR relay 1 cost 7 -> 19
+PASS DIJKSTRA relay 0 cost 26 -> 7
+PASS DIJKSTRA relay 1 cost 7 -> 19
+PASS corridor order, demo controls and clock isolation

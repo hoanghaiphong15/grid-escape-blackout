@@ -32,8 +32,9 @@ public final class GameLauncher {
         SwingUtilities.invokeLater(()->{
             try{
                 UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
-                GameShell shell=new GameShell(new Campaign(Path.of("save","campaign-v04.properties")));
-                JFrame frame=new JFrame("GRID ESCAPE: BLACKOUT - v0.4");
+                GameShell shell=new GameShell(new Campaign(Path.of("save","campaign-v05.properties")));
+                if(args.length==1&&args[0].equals("--demo"))shell.controller.switchDemo(0);
+                JFrame frame=new JFrame("GRID ESCAPE: BLACKOUT - v0.5");
                 Rectangle screen=GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
                 frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);frame.setContentPane(shell);
                 frame.setMinimumSize(new Dimension(Math.min(940,screen.width),Math.min(580,screen.height)));

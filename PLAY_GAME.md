@@ -1,8 +1,18 @@
-# BLACKOUT v0.4 · Hướng dẫn chơi
+# BLACKOUT v0.5 · Hướng dẫn chơi
 
-Giải nén toàn bộ **BLACKOUT_Playable_v0.4.zip** vào thư mục có quyền ghi. Mở thư mục **BLACKOUT**, nhấp đúp **run-game.cmd**. Game chạy offline trên Java 17 trở lên. Có thể mở trong terminal bằng `java -jar GridEscape.jar`.
+Giải nén toàn bộ **BLACKOUT_Playable_v0.5.zip** vào thư mục có quyền ghi. Mở thư mục **BLACKOUT**, nhấp đúp **run-game.cmd**. Game chạy offline trên Java 17 trở lên. Có thể mở trong terminal bằng `java -jar GridEscape.jar`.
 
 **Nhấn Enter hai lần để chơi màn đầu.** Ở màn chọn nhiệm vụ, dùng phím mũi tên, phím số 1–5 hoặc bấm chuột vào một màn, sau đó nhấn Enter hoặc bấm Start Mission. Xem được bản đồ của màn đang khóa. Thắng màn trước mới vào được màn tiếp theo.
+
+## Relay Demo
+
+Mở **run-demo.cmd** hoặc nhấn **F5** ở menu. Bản demo dùng hai vị trí xuất phát cố định ở Blackout. Đồng hồ và nhân vật đứng yên trước và sau khi so sánh.
+
+- Nhấn **E** để đổi cổng A. Theo dõi lính 02 đi từ chi phí 26 xuống 7. Số âm ở CHANGE là mức giảm chi phí.
+- Nhấn **F6** rồi **E** để thử cổng B. Lính 01 phải đi vòng từ 7 lên 19. Lính 03 nghe tiếng động cơ. Nhấn **3** để xem đích điều tra, **0** để xem lại so sánh.
+- **F2** đổi thuật toán và đặt lại cảnh khi đang so sánh. **F4** giảm chuyển động. **Tab** bật tắt bảng phân tích.
+- Khi đã xem xong, **Enter** chuyển sang chơi trực tiếp trong màn này. **R** dựng lại cảnh. **L** về menu. Demo không lưu thành tích hoặc mở khóa màn.
+- Muốn chơi năm màn theo thứ tự, dùng **run-game.cmd** và chọn Missions. Bản thử có tệp lưu riêng.
 
 ## Năm nhiệm vụ
 
@@ -47,7 +57,7 @@ Bạn là nhân vật xanh ngọc đeo khăn đỏ. Thu đủ các lõi vàng, k
 - **2 sao** khi thắng mà không bị bắt.
 - **3 sao / Ghost** khi thắng mà không bị bắt, không bị phát hiện và không kích hoạt báo động.
 
-Game tự lưu sau khi thắng. Số sao cao nhất, điểm cao nhất và thời gian nhanh nhất được lưu riêng. Không lưu giữa lượt. Nếu dùng launcher, tệp nằm tại `BLACKOUT/save/campaign-v04.properties`. Nếu chạy Java bằng lệnh, game dùng thư mục `save` dưới thư mục làm việc hiện tại. Giữ tệp khi chuyển thư mục game. Nếu hiện SAVE FAILED, tiến độ mới chỉ còn trong phiên đang mở.
+Game tự lưu sau khi thắng. Số sao cao nhất, điểm cao nhất và thời gian nhanh nhất được lưu riêng. Không lưu giữa lượt. Nếu dùng launcher, tệp nằm tại `BLACKOUT/save/campaign-v05.properties`. Nếu chạy Java bằng lệnh, game dùng thư mục `save` dưới thư mục làm việc hiện tại. Giữ tệp khi chuyển thư mục game. Nếu hiện SAVE FAILED, tiến độ mới chỉ còn trong phiên đang mở.
 
 ## Kiểm thử
 

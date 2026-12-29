@@ -13,7 +13,7 @@ public final class GameModel {
         int cell,from,to,facing,patrolIndex,lastSeen=-1,desiredGoal=-1;
         long moveElapsed,moveDuration,requestId,plannedRevision=-1,resultTime;
         long suspicion,lastSeenAt,searchUntil,lastTurn,listenUntil;
-        int noise=-1;
+        int noise=-1,looked;
         boolean heardDoor,radio;
         Brain previous=Brain.PATROL;
         boolean pending,visiblePlayer;
@@ -26,7 +26,7 @@ public final class GameModel {
         double progress(){return moving()?Math.min(1,(double)moveElapsed/moveDuration):1;}
         void clearMove(){from=to=cell;moveElapsed=moveDuration=0;}
         void clearPath(){path=new int[0];pathIndex=0;pending=false;trace=null;plannedGoal=-1;plannedRevision=-1;requestId++;}
-        void reset(){cell=spawn;clearMove();clearPath();brain=previous=Brain.PATROL;patrolIndex=0;lastSeen=noise=desiredGoal=-1;suspicion=lastSeenAt=searchUntil=listenUntil=lastTurn=0;visiblePlayer=false;facing=id==0?3:id==1?2:0;}
+        void reset(){cell=spawn;clearMove();clearPath();brain=previous=Brain.PATROL;patrolIndex=looked=0;lastSeen=noise=desiredGoal=-1;suspicion=lastSeenAt=searchUntil=listenUntil=lastTurn=0;visiblePlayer=false;facing=id==0?3:id==1?2:0;}
     }
     public record Request(long runId,long requestId,long revision,int agentId,int source,int goal,Pathfinder.Algorithm algorithm) {}
     final LevelDefinition level;
@@ -162,8 +162,8 @@ public final class GameModel {
         }else if(e.brain==Brain.SEARCH){
             e.desiredGoal=e.lastSeen;
             if(e.cell==e.lastSeen&&!e.moving()){
-                if(e.searchUntil==0)e.searchUntil=simulationMs+2400;
-                if(simulationMs-e.lastTurn>=450){e.facing=(e.facing+1)%4;e.lastTurn=simulationMs;}
+                if(e.searchUntil==0){e.searchUntil=simulationMs+2400;e.looked=0;}
+                if(simulationMs-e.lastTurn>=450){scanCorridors(e);e.lastTurn=simulationMs;}
                 if(simulationMs>=e.searchUntil)setBrain(e,Brain.RETURN);
             }else if(e.trace!=null&&!e.trace.found()&&e.plannedGoal==e.lastSeen){setBrain(e,Brain.RETURN);}
         }
@@ -171,6 +171,25 @@ public final class GameModel {
             e.desiredGoal=level.patrols[e.id][e.patrolIndex];
             if(e.cell==e.desiredGoal&&!e.moving())setBrain(e,Brain.PATROL);
         }
+    }
+    // At last contact, inspect directions in order of visible cell count.
+    // Only terrain is available here, never the hidden player's position.
+    void scanCorridors(Actor e){
+        int best=-1,score=0,available=0;
+        for(int i=1;i<=4;i++){
+            int d=(e.facing+i)%4;
+            int v=grid.neighbor(e.cell,d);
+            if(v<0||!grid.walkable(v))continue;
+            available|=1<<d;
+            if((e.looked&(1<<d))!=0)continue;
+            int count=0;
+            for(int y=Math.max(0,grid.y(e.cell)-6);y<=Math.min(grid.height-1,grid.y(e.cell)+6);y++)
+                for(int x=Math.max(0,grid.x(e.cell)-6);x<=Math.min(grid.width-1,grid.x(e.cell)+6);x++)
+                    if(systems.sees(e.cell,d,grid.id(x,y)))count++;
+            if(count>score){best=d;score=count;}
+        }
+        if(best>=0){e.facing=best;e.looked|=1<<best;}
+        if((e.looked&available)==available)e.looked=0;
     }
     private void setBrain(Actor e,Brain next){if(e.brain!=next){e.brain=next;e.clearPath();}}
     private boolean beginMove(Actor a,int next,int base){

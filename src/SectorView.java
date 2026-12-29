@@ -37,6 +37,7 @@ final class SectorView {
             GamePanel.box(g,x(v)-12,y(v)-9,24,18,INK);
             GamePanel.center(g,"×4",x(v),y(v)+5,13,GamePanel.VIOLET);
         }
+        atmosphere(g);
         for(var e:m.enemies)vision(g,e);
         hazards(g);
         for(int i=0;i<m.level.terminals.length;i++)circuit(g,i);
@@ -60,6 +61,28 @@ final class SectorView {
                 g.fillRect(cx+(int)(Math.cos(angle)*radius*1.17),cy+(int)(Math.sin(angle)*radius*1.17),3,3);
             }
         }
+    }
+    private void atmosphere(Graphics2D g){
+        Color tint=new Color(m.level.stage.tint);
+        int w=p(m.grid.width),h=p(m.grid.height);
+        Graphics2D fx=(Graphics2D)g.create();
+        fx.clipRect(left,top,w,h);
+        fx.setPaint(new RadialGradientPaint(left+w/2f,top+h/2f,(float)Math.hypot(w,h)*.51f,
+             new float[]{0,.58f,1},new Color[]{alpha(INK,0),alpha(INK,8),alpha(INK,155)}));
+        fx.fillRect(left,top,w,h);
+        for(int i=0;i<4;i++){
+            int dx=left+w*(1+2*i)/8;
+            int dy=i%2==0?top:top+h;
+            SectorArt.light(fx,dx,dy,s*4,tint,48);
+            fx.setColor(alpha(tint,210));fx.fillRect(dx-t/2,dy==top?dy:dy-3,t,3);
+        }
+        long time=motion()?m.simulationMs:0;
+        for(int j=0;j<54;j++){
+            int px=left+(int)((j*157L+time/90)%w);
+            int py=top+h-1-(int)((j*79L+time/(28+j%35))%h);
+            fx.setColor(alpha(tint,45+j%5*16));fx.fillRect(px,py,2,2);
+        }
+        fx.dispose();
     }
     private void vision(Graphics2D g,GameModel.Actor e){
         Grid grid=m.grid;
@@ -151,7 +174,9 @@ final class SectorView {
         int tx=x(relay.cell()),ty=y(relay.cell());
         boolean near=m.nearbyTerminal()==i,used=m.terminalsUsed.get(i);
         long since=m.simulationMs-m.hackReadyAt+GameModel.HACK_COOLDOWN_MS;
-        boolean pulse=m.lastRelay==i&&since<900;
+        if(controller.demo==GameController.Demo.SWITCHING||controller.demo==GameController.Demo.REVIEW)
+            since=controller.effectMs;
+        boolean pulse=m.lastRelay==i&&since<1100;
         for(int cell:relay.gates()){
             boolean open=m.grid.walkable(cell),busy=cell==m.blockedGate&&m.simulationMs-m.hackAttemptAt<1500;
             int gx=x(cell),gy=y(cell);
@@ -162,13 +187,26 @@ final class SectorView {
                     new float[]{5,5},motion()?(m.simulationMs/38)%10:0));
                 g.drawPolyline(new int[]{tx,gx,gx},new int[]{ty,ty,gy},3);g.setStroke(new BasicStroke(1));
                 if(pulse&&motion()){
-                    SectorArt.light(g,gx,gy,s*1.85,c,(int)(125*(1-since/900.)));
+                    SectorArt.light(g,gx,gy,s*1.85,c,(int)(125*(1-since/1100.)));
                     if(since<240){
                         double travel=(Math.abs(gx-tx)+Math.abs(gy-ty))*since/240.;
                         int px=tx+(int)Math.copySign(Math.min(Math.abs(gx-tx),travel),gx-tx);
                         int py=ty+(int)Math.copySign(Math.max(0,travel-Math.abs(gx-tx)),gy-ty);
                         SectorArt.light(g,px,py,s*.58,WAVES,186);g.setColor(WHITE);g.fillRect(px-3,py-3,6,6);
                     }
+                }
+            }
+            if(pulse&&motion()){
+                double phase=since/1100.;
+                int r=p(.54+1.35*phase);
+                g.setColor(alpha(c,(int)(220*(1-phase))));
+                g.setStroke(new BasicStroke(2));
+                for(int j=0;j<4;j++)g.drawArc(gx-r,gy-r,r*2,r*2,(int)(phase*120)+90*j,58);
+                g.setStroke(new BasicStroke(1));
+                for(int j=0;j<12;j++){
+                    double angle=j*Math.PI/6;
+                    int radius=p(.5+phase*(1+j%4*.4));
+                    g.fillRect(gx+(int)(Math.cos(angle)*radius),gy+(int)(Math.sin(angle)*radius),3,3);
                 }
             }
             SectorArt.light(g,gx,gy,s*.95,c,60);
@@ -190,10 +228,11 @@ final class SectorView {
                 }
             }
             if(busy||near||pulse){
-                String state=busy?"BUSY":pulse?(open?"OPEN":"SHUT"):(open?"WILL SHUT":"WILL OPEN");
+                boolean current=pulse||controller.demo==GameController.Demo.REVIEW;
+                String state=busy?"BUSY":current?(open?"OPEN":"SHUT"):(open?"WILL SHUT":"WILL OPEN");
                 int width=state.length()*7+10;
                 GamePanel.box(g,gx-width/2,gy-p(.95),width,16,INK);
-                GamePanel.center(g,state,gx,gy-p(.95)+12,10,busy?RED:pulse?c:open?RED:WAVES);
+                GamePanel.center(g,state,gx,gy-p(.95)+12,10,busy?RED:current?c:open?RED:WAVES);
             }
         }
         Color c=used?GREEN:WAVES;
@@ -235,6 +274,15 @@ final class SectorView {
         if(p!=null&&controller.pinned<0){
             route(g,p.before().path(),0,AMBER,true);
             route(g,p.after().path(),0,WAVES,false);
+            if(controller.demo==GameController.Demo.SWITCHING&&motion()){
+                int[] path=p.after().path();
+                double d=Math.min(1,controller.effectMs/950.)*(path.length-1);
+                int a=path[(int)d],b=path[(int)Math.ceil(d)];
+                double f=d-(int)d;
+                int u=(int)(x(a)*(1-f)+x(b)*f),v=(int)(y(a)*(1-f)+y(b)*f);
+                SectorArt.light(g,u,v,s*.85,WAVES,215);
+                g.setColor(WHITE);g.fillOval(u-4,v-4,8,8);
+            }
         }else{
             var guard=m.enemies.get(id);
             if(guard.plannedRevision==m.grid.version()){
@@ -259,7 +307,17 @@ final class SectorView {
         double k=a.moving()?Math.min(1,(a.moveElapsed+controller.renderAdvanceMs())/a.moveDuration):1;
         int cx=(int)Math.round(x(a.from)+(x(a.to)-x(a.from))*k),cy=(int)Math.round(y(a.from)+(y(a.to)-y(a.from))*k);
         boolean pursuit=a.brain==GameModel.Brain.CHASE;
-        Color color=player?WAVES:pursuit?RED:AMBER;
+        if(player){
+            SectorArt.light(g,cx,cy,s*2.15,WAVES,42);
+            if(motion()&&a.moving()){
+                int dx=x(a.from)-x(a.to),dy=y(a.from)-y(a.to);
+                for(int i=1;i<=5;i++){
+                    g.setColor(alpha(WAVES,138-24*i));
+                    g.fillOval(cx+dx*i/8-3,cy+dy*i/8-3,6,6);
+                }
+            }
+        }
+        Color color=player?WAVES:pursuit?RED:a.brain==GameModel.Brain.INVESTIGATE?GamePanel.VIOLET:AMBER;
         SectorArt.light(g,cx,cy,s*.94,player?WAVES:RED,player?100:70);
         g.setColor(alpha(INK,182));g.fillOval(cx-p(.38),cy+p(.23),p(.76),p(.25));
         if(player&&m.protectedNow()||!player&&controller.inspector&&controller.selected()==a.id){

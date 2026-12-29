@@ -1,0 +1,8 @@
+PASS ASTAR 100 effective edits, 50 detours at 51 and 50 direct routes at 49
+PASS ASTAR 20 agents x 3 consecutive goals, Manhattan reference
+PASS ASTAR 50 agents x 3 consecutive goals, Manhattan reference
+PASS ASTAR 100 agents x 3 consecutive goals, Manhattan reference
+PASS DIJKSTRA 100 effective edits, 50 detours at 51 and 50 direct routes at 49
+PASS DIJKSTRA 20 agents x 3 consecutive goals, Manhattan reference
+PASS DIJKSTRA 50 agents x 3 consecutive goals, Manhattan reference
+PASS DIJKSTRA 100 agents x 3 consecutive goals, Manhattan reference
